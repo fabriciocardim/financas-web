@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { to: "/orcamento", label: "Orçamento" },
   { to: "/contas", label: "Contas" },
   { to: "/cartoes", label: "Cartões" },
+  { to: "/cartoes/fatura", label: "Faturas" },
   { to: "/categorias", label: "Categorias" },
 ];
 
@@ -27,7 +28,7 @@ export function AppLayout() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === "/"}
+              end={item.to === "/" || item.to === "/cartoes"}
               className={({ isActive }) =>
                 clsx(
                   "rounded-lg px-3 py-2 text-sm font-medium transition",
