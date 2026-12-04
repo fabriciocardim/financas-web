@@ -178,6 +178,6 @@ export interface ResumoPatrimonio {
   contasPorTitular: GrupoPorTitular[];
   investimentosPorTitular: GrupoPorTitular[];
   bens: { ativo: Ativo; valorCentavos: number }[];
-  passivos: ResumoFatura[];
+  passivos: (ResumoFatura & { cartaoNome: string })[];
   patrimonioLiquido: number;
 }

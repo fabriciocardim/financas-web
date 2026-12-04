@@ -175,7 +175,9 @@ export function PatrimonioPage() {
                 onClick={() => navigate(`/cartoes/fatura/${p.cartaoId}`)}
                 className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50"
               >
-                <span className="text-sm font-medium text-slate-900">Fatura {p.competencia}</span>
+                <span className="text-sm font-medium text-slate-900">
+                  {p.cartaoNome} · Fatura {p.competencia}
+                </span>
                 <span className="text-sm font-medium text-despesa">{formatCentavosBRL(p.totalCentavos)}</span>
               </button>
             ))}

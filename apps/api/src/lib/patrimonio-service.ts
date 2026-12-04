@@ -106,7 +106,7 @@ export interface ResumoPatrimonio {
   contasPorTitular: GrupoPorTitular[];
   investimentosPorTitular: GrupoPorTitular[];
   bens: { ativo: Awaited<ReturnType<typeof prisma.ativo.findMany>>[number]; valorCentavos: number }[];
-  passivos: Awaited<ReturnType<typeof resumoFatura>>[];
+  passivos: (Awaited<ReturnType<typeof resumoFatura>> & { cartaoNome: string })[];
   patrimonioLiquido: number;
 }
 
@@ -161,8 +161,11 @@ export async function resumoDoMes(mes: string, hoje: string): Promise<ResumoPatr
     .map((ativo) => ({ ativo, valorCentavos: valorParaMes(ativo, ativo.avaliacoes, mes) }))
     .filter((b): b is { ativo: (typeof ativos)[number]; valorCentavos: number } => b.valorCentavos != null);
 
+  const cartaoNomePorId = new Map(cartoesAtivos.map((c) => [c.id, `${c.nome}${c.final4 ? ` •••• ${c.final4}` : ""}`]));
   const resumosFatura = await Promise.all(cartoesAtivos.map((c) => resumoFatura(c.id, mes, hoje)));
-  const passivos = resumosFatura.filter((r) => r.status !== "PAGA");
+  const passivos = resumosFatura
+    .filter((r) => r.status !== "PAGA")
+    .map((r) => ({ ...r, cartaoNome: cartaoNomePorId.get(r.cartaoId) ?? "—" }));
 
   const patrimonioLiquido = calcularPatrimonioLiquido(
     [...contasComSaldo.map((c) => c.saldoCentavos), ...bens.map((b) => b.valorCentavos)],
