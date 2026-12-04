@@ -1,52 +1,72 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { SeletorMes } from "@/components/SeletorMes";
 import { useCartoes } from "@/hooks/useCadastros";
-import { faturasApi } from "@/api/faturas";
 import { lancamentosApi } from "@/api/lancamentos";
-import { formatCentavosBRL } from "@/lib/money";
+import { mesAtualIso } from "@/lib/competencia";
 import { useToast } from "@/context/ToastContext";
 import { NovoLancamentoModal } from "../lancamentos/NovoLancamentoModal";
 import { EditarLancamentoModal } from "../lancamentos/EditarLancamentoModal";
 import { PagarFaturaModal } from "./PagarFaturaModal";
-import type { Lancamento, StatusFatura } from "@/types";
-
-const STATUS_LABEL: Record<StatusFatura, string> = { ABERTA: "Aberta", FECHADA: "Fechada", PAGA: "Paga" };
-const STATUS_CLASSES: Record<StatusFatura, string> = {
-  ABERTA: "bg-slate-100 text-slate-600",
-  FECHADA: "bg-amber-100 text-amber-700",
-  PAGA: "bg-emerald-100 text-emerald-700",
-};
-
-function formatarData(iso: string): string {
-  const [, mes, dia] = iso.split("-");
-  return `${dia}/${mes}`;
-}
+import { FaturaCartaoPagina } from "./FaturaCartaoPagina";
+import type { Cartao, Lancamento, ResumoFatura } from "@/types";
 
 export function CartaoFaturaPage() {
-  const { id } = useParams<{ id: string }>();
-  const cartaoId = id!;
+  const { id } = useParams<{ id?: string }>();
   const queryClient = useQueryClient();
   const toast = useToast();
-  const { data: cartoes = [] } = useCartoes(true);
-  const cartao = cartoes.find((c) => c.id === cartaoId);
+  const { data: cartoes = [] } = useCartoes();
 
-  const [competencia, setCompetencia] = useState<string | null>(null);
-  const [modalNovo, setModalNovo] = useState(false);
-  const [modalPagar, setModalPagar] = useState(false);
+  const pagerRef = useRef<HTMLDivElement>(null);
+  const paginaAtualRef = useRef(0);
+  const [paginaAtual, setPaginaAtual] = useState(0);
+  const [competencia, setCompetencia] = useState(mesAtualIso());
+  const [modalNovoCartao, setModalNovoCartao] = useState<Cartao | null>(null);
+  const [modalPagar, setModalPagar] = useState<{ cartao: Cartao; resumo: ResumoFatura } | null>(null);
   const [editando, setEditando] = useState<Lancamento | null>(null);
+  const [posicionado, setPosicionado] = useState(false);
+
+  const indiceInicial = useMemo(() => {
+    const i = cartoes.findIndex((c) => c.id === id);
+    return i >= 0 ? i : 0;
+  }, [cartoes, id]);
 
   useEffect(() => {
-    faturasApi.competenciaAtual(cartaoId).then(setCompetencia);
-  }, [cartaoId]);
+    paginaAtualRef.current = paginaAtual;
+  }, [paginaAtual]);
 
-  const { data } = useQuery({
-    queryKey: ["faturas", cartaoId, competencia],
-    queryFn: () => faturasApi.fatura(cartaoId, competencia!),
-    enabled: competencia !== null,
-  });
+  useEffect(() => {
+    if (posicionado || cartoes.length === 0) return;
+    setPaginaAtual(indiceInicial);
+    const pager = pagerRef.current;
+    if (pager) pager.scrollLeft = indiceInicial * pager.clientWidth;
+    setPosicionado(true);
+  }, [cartoes.length, indiceInicial, posicionado]);
+
+  function irParaPagina(i: number) {
+    setPaginaAtual(i);
+    pagerRef.current?.scrollTo({ left: i * pagerRef.current.clientWidth, behavior: "smooth" });
+  }
+
+  function aoRolar() {
+    const pager = pagerRef.current;
+    if (!pager || pager.clientWidth === 0) return;
+    const i = Math.round(pager.scrollLeft / pager.clientWidth);
+    if (i !== paginaAtual && i >= 0 && i < cartoes.length) setPaginaAtual(i);
+  }
+
+  useEffect(() => {
+    let larguraAnterior = window.innerWidth;
+    function aoRedimensionar() {
+      const mudouBreakpoint = (larguraAnterior < 640) !== (window.innerWidth < 640);
+      larguraAnterior = window.innerWidth;
+      if (mudouBreakpoint) irParaPagina(paginaAtualRef.current);
+    }
+    window.addEventListener("resize", aoRedimensionar);
+    return () => window.removeEventListener("resize", aoRedimensionar);
+  }, []);
 
   function invalidar() {
     queryClient.invalidateQueries({ queryKey: ["faturas"] });
@@ -62,105 +82,89 @@ export function CartaoFaturaPage() {
     });
   }
 
-  if (!cartao || competencia === null) return null;
-
-  const resumo = data?.resumo;
-  const lancamentos = data?.lancamentos ?? [];
+  if (cartoes.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">
+        Cadastre um cartão para ver faturas.
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-4 pb-24">
-      <div>
-        <h1 className="text-lg font-semibold text-slate-900">
-          {cartao.nome} •••• {cartao.final4}
-        </h1>
-        <p className="text-sm text-slate-500">{cartao.titular?.nome}</p>
-      </div>
+    <div className="space-y-1 pb-10">
+      <h1 className="hidden text-lg font-semibold text-slate-900 sm:block">Faturas de cartão</h1>
 
-      <div className="sticky top-0 z-10 -mx-4 bg-slate-50 px-4 pb-2 pt-1 sm:-mx-6 sm:px-6">
-        <SeletorMes mes={competencia} onChange={setCompetencia} />
-      </div>
-
-      {resumo && (
-        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500">Total da fatura</p>
-            <span className={clsx("rounded-full px-2 py-0.5 text-xs font-medium", STATUS_CLASSES[resumo.status])}>
-              {STATUS_LABEL[resumo.status]}
-            </span>
-          </div>
-          <p className="text-2xl font-semibold text-slate-900">{formatCentavosBRL(resumo.totalCentavos)}</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Fecha em {formatarData(resumo.fechamento)} · Vence em {formatarData(resumo.vencimento)}
-          </p>
-          {resumo.status !== "PAGA" && (
-            <button
-              onClick={() => setModalPagar(true)}
-              className="mt-3 w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
-            >
-              Pagar fatura
-            </button>
-          )}
-        </div>
-      )}
-
-      {lancamentos.length === 0 && (
-        <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">
-          Nenhuma compra nesta fatura.
-        </div>
-      )}
-
-      <div className="divide-y divide-slate-100 rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
-        {lancamentos.map((l) => (
+      <div className="scrollbar-hide -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6">
+        {cartoes.map((c, i) => (
           <button
-            key={l.id}
-            onClick={() => setEditando(l)}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50"
+            key={c.id}
+            onClick={() => irParaPagina(i)}
+            className={clsx(
+              "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition",
+              i === paginaAtual ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200",
+            )}
           >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-slate-900">{l.descricao}</p>
-              <p className="truncate text-xs text-slate-500">
-                {new Date(l.data).toLocaleDateString("pt-BR")} · {l.categoria?.nome ?? "Sem categoria"}
-                {l.parcelaNumero && l.parcelaTotal ? ` · ${l.parcelaNumero}/${l.parcelaTotal}` : ""}
-              </p>
-            </div>
-            <span
-              className={clsx(
-                "whitespace-nowrap text-sm font-semibold",
-                l.valorCentavos < 0 ? "text-despesa" : "text-receita",
-              )}
-            >
-              {formatCentavosBRL(l.valorCentavos)}
-            </span>
+            {c.nome} •••• {c.final4}
           </button>
         ))}
       </div>
 
-      <div className="fixed bottom-20 right-4 sm:bottom-6">
-        <button
-          onClick={() => setModalNovo(true)}
-          className="rounded-full bg-brand-600 px-5 py-3 text-sm font-medium text-white shadow-lg hover:bg-brand-700"
-        >
-          + Nova compra
-        </button>
+      <div className="sticky top-0 z-10 -mx-4 bg-slate-50 px-4 pb-3 pt-1 sm:-mx-6 sm:px-6">
+        <SeletorMes mes={competencia} onChange={setCompetencia} />
       </div>
 
-      {modalNovo && (
+      <div
+        ref={pagerRef}
+        onScroll={aoRolar}
+        className="scrollbar-hide -mx-4 flex snap-x snap-mandatory overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+      >
+        {cartoes.map((cartao) => (
+          <div
+            key={cartao.id}
+            className="w-full shrink-0 snap-start pb-4 sm:grid sm:grid-cols-[300px_1fr] sm:items-start sm:gap-4"
+          >
+            <FaturaCartaoPagina
+              cartao={cartao}
+              competencia={competencia}
+              onNovaCompra={() => setModalNovoCartao(cartao)}
+              onPagarFatura={(resumo) => setModalPagar({ cartao, resumo })}
+              onCompraClick={setEditando}
+            />
+          </div>
+        ))}
+      </div>
+
+      {cartoes.length > 1 && (
+        <div className="flex items-center justify-center gap-1.5 pt-1 sm:hidden">
+          {cartoes.map((c, i) => (
+            <span
+              key={c.id}
+              className={clsx(
+                "h-1.5 rounded-full transition-all",
+                i === paginaAtual ? "w-4 bg-brand-600" : "w-1.5 bg-slate-300",
+              )}
+            />
+          ))}
+        </div>
+      )}
+
+      {modalNovoCartao && (
         <NovoLancamentoModal
           mesAtual={competencia}
-          cartaoIdInicial={cartaoId}
+          cartaoIdInicial={modalNovoCartao.id}
           onClose={() => {
-            setModalNovo(false);
+            setModalNovoCartao(null);
             invalidar();
           }}
         />
       )}
-      {modalPagar && resumo && (
+      {modalPagar && (
         <PagarFaturaModal
-          cartao={cartao}
+          cartao={modalPagar.cartao}
           competencia={competencia}
-          totalCentavos={resumo.totalCentavos}
+          totalCentavos={modalPagar.resumo.totalCentavos}
           onClose={() => {
-            setModalPagar(false);
+            setModalPagar(null);
             invalidar();
           }}
         />

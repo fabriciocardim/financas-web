@@ -11,3 +11,12 @@ body,
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

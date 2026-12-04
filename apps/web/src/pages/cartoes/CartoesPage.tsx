@@ -49,7 +49,7 @@ export function CartoesPage() {
                 <p className="text-sm font-semibold text-slate-900">{formatCentavosBRL(cartao.limiteCentavos)}</p>
               )}
               <div className="flex items-center justify-end gap-2">
-                <Link to={`/cartoes/${cartao.id}/fatura`} className="text-xs text-brand-600 hover:underline">
+                <Link to={`/cartoes/fatura/${cartao.id}`} className="text-xs text-brand-600 hover:underline">
                   Ver fatura
                 </Link>
                 <button onClick={() => alternarAtivo(cartao)} className="text-xs text-brand-600 hover:underline">

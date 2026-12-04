@@ -2,7 +2,6 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../prisma.js";
 import { requireAuth } from "../lib/auth.js";
-import { deCartao, mesAtualIso } from "../lib/competencia.js";
 import { sinalCorreto, validarInvariantes } from "../lib/lancamento-rules.js";
 import { jaPagou, resumoFatura } from "../lib/fatura-service.js";
 
@@ -85,12 +84,6 @@ cartoesRouter.post("/:id/reativar", async (req, res) => {
     data: { ativo: true },
   });
   res.json(cartao);
-});
-
-cartoesRouter.get("/:id/competencia-atual", async (req, res) => {
-  const cartao = await prisma.cartao.findUniqueOrThrow({ where: { id: req.params.id } });
-  const hoje = new Date().toISOString().slice(0, 10);
-  res.json({ competencia: deCartao(hoje, cartao.diaFechamento, cartao.diaVencimento) });
 });
 
 cartoesRouter.get("/:id/faturas/:competencia", async (req, res) => {

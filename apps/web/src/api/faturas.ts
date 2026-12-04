@@ -2,8 +2,6 @@ import { api } from "./client";
 import type { Lancamento, ResumoFatura } from "@/types";
 
 export const faturasApi = {
-  competenciaAtual: (cartaoId: string) =>
-    api.get<{ competencia: string }>(`/cartoes/${cartaoId}/competencia-atual`).then((r) => r.data.competencia),
   fatura: (cartaoId: string, competencia: string) =>
     api
       .get<{ resumo: ResumoFatura; lancamentos: Lancamento[] }>(`/cartoes/${cartaoId}/faturas/${competencia}`)

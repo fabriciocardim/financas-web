@@ -43,7 +43,8 @@ export default function App() {
             <Route path="orcamento" element={<OrcamentoPage />} />
             <Route path="contas" element={<ContasPage />} />
             <Route path="cartoes" element={<CartoesPage />} />
-            <Route path="cartoes/:id/fatura" element={<CartaoFaturaPage />} />
+            <Route path="cartoes/fatura" element={<CartaoFaturaPage />} />
+            <Route path="cartoes/fatura/:id" element={<CartaoFaturaPage />} />
             <Route path="categorias" element={<CategoriasPage />} />
           </Route>
         </Routes>
