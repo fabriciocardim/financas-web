@@ -3,31 +3,21 @@ export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      fontFamily: {
-        serif: ["Newsreader", "Georgia", "serif"],
-        mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
-      },
       colors: {
-        papel: {
-          DEFAULT: "#EFEAE0",
-          alto: "#F8F6F0",
+        receita: "#1E7A3E",
+        despesa: "#B3261E",
+        brand: {
+          50: "#eef4ff",
+          100: "#dbe6ff",
+          200: "#b8ccff",
+          300: "#8aa8ff",
+          400: "#5b7fff",
+          500: "#3a5cf0",
+          600: "#2944c7",
+          700: "#21349c",
+          800: "#1d2b7a",
+          900: "#1b2760",
         },
-        tinta: {
-          DEFAULT: "#1E2420",
-          suave: "#6B6456",
-        },
-        linha: "#DAD2C0",
-        ledger: {
-          50: "#EAF1EC",
-          100: "#CFE0D6",
-          300: "#7FA895",
-          500: "#2F5C4B",
-          600: "#254A3C",
-          700: "#1C392E",
-        },
-        receita: "#3C8762",
-        despesa: "#A23B2E",
-        selo: "#B8862E",
       },
     },
   },

@@ -27,13 +27,13 @@ export function DashboardMensalView({
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SeletorMes mes={mes} onChange={onMesChange} />
 
       <select
         value={categoriaId}
         onChange={(e) => onCategoriaChange(e.target.value)}
-        className="w-full border border-linha bg-papel-alto px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
       >
         <option value="">Todas as categorias</option>
         {categorias.map((c) => (
@@ -45,34 +45,14 @@ export function DashboardMensalView({
 
       {data && (
         <>
-          <div className="border border-linha p-5 text-center">
-            <p className="text-[12px] text-tinta-suave">Saldo do mês</p>
-            <p
-              className={clsx(
-                "mt-1 font-serif text-4xl italic",
-                data.saldoDoMes == null ? "text-tinta-suave" : data.saldoDoMes < 0 ? "text-despesa" : "text-receita",
-              )}
-            >
-              {data.saldoDoMes == null ? "—" : formatCentavosBRL(data.saldoDoMes)}
-            </p>
-            <div className="mt-3 flex justify-center gap-6 border-t border-linha pt-3 text-[12px]">
-              <span className="text-tinta-suave">
-                Acumulado{" "}
-                <span className="cifra text-tinta">
-                  {data.saldoAcumulado == null ? "—" : formatCentavosBRL(data.saldoAcumulado)}
-                </span>
-              </span>
-              <span className="text-tinta-suave">
-                Em contas{" "}
-                <span className="cifra text-tinta">
-                  {data.saldoEmContas == null ? "—" : formatCentavosBRL(data.saldoEmContas)}
-                </span>
-              </span>
-            </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Metrica titulo="Saldo do mês" valor={data.saldoDoMes} />
+            <Metrica titulo="Saldo acumulado" valor={data.saldoAcumulado} />
+            <Metrica titulo="Saldo em contas" valor={data.saldoEmContas} neutro />
           </div>
 
           {data.totalReceita === 0 && data.totalDespesa === 0 ? (
-            <div className="border border-dashed border-linha p-8 text-center text-[13px] text-tinta-suave">
+            <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-400">
               Sem receitas nem despesas neste mês.
             </div>
           ) : (
@@ -101,6 +81,22 @@ export function DashboardMensalView({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+function Metrica({ titulo, valor, neutro }: { titulo: string; valor: number | null; neutro?: boolean }) {
+  return (
+    <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+      <p className="text-xs text-slate-500">{titulo}</p>
+      <p
+        className={clsx(
+          "text-lg font-semibold",
+          valor == null ? "text-slate-400" : neutro ? "text-slate-900" : valor < 0 ? "text-despesa" : "text-receita",
+        )}
+      >
+        {valor == null ? "—" : formatCentavosBRL(valor)}
+      </p>
     </div>
   );
 }

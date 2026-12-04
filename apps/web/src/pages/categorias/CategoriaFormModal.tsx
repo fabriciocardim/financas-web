@@ -45,13 +45,13 @@ export function CategoriaFormModal({ categoria, onClose }: { categoria: Categori
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className="px-4 py-2 text-[13px] text-tinta-suave hover:text-tinta">
+          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-500 hover:bg-slate-100">
             Cancelar
           </button>
           <button
             onClick={salvar}
             disabled={salvando}
-            className="bg-ledger-500 px-4 py-2 text-[13px] font-medium text-papel-alto hover:bg-ledger-600 disabled:opacity-60"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {salvando ? "Salvando…" : "Salvar"}
           </button>
@@ -59,17 +59,17 @@ export function CategoriaFormModal({ categoria, onClose }: { categoria: Categori
       }
     >
       <div>
-        <label className="mb-1 block text-[12px] text-tinta-suave">Nome</label>
-        <input value={nome} onChange={(e) => setNome(e.target.value)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none" />
+        <label className="mb-1 block text-xs font-medium text-slate-500">Nome</label>
+        <input value={nome} onChange={(e) => setNome(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
       </div>
 
       <div>
-        <label className="mb-1 block text-[12px] text-tinta-suave">Grupo</label>
+        <label className="mb-1 block text-xs font-medium text-slate-500">Grupo</label>
         <select
           value={grupoId}
           onChange={(e) => setGrupoId(e.target.value)}
           disabled={Boolean(categoria)}
-          className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none disabled:bg-linha/40"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
         >
           {grupos.map((g) => (
             <option key={g.id} value={g.id}>
@@ -77,13 +77,13 @@ export function CategoriaFormModal({ categoria, onClose }: { categoria: Categori
             </option>
           ))}
         </select>
-        {categoria && <p className="mt-1 text-[11px] text-tinta-suave">O grupo não pode ser alterado depois de criada.</p>}
+        {categoria && <p className="mt-1 text-xs text-slate-400">O grupo não pode ser alterado depois de criada.</p>}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-[12px] text-tinta-suave">Natureza</label>
-          <select value={natureza} onChange={(e) => setNatureza(e.target.value as NaturezaCategoria)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none">
+          <label className="mb-1 block text-xs font-medium text-slate-500">Natureza</label>
+          <select value={natureza} onChange={(e) => setNatureza(e.target.value as NaturezaCategoria)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             {NATUREZAS.map((n) => (
               <option key={n} value={n}>
                 {n}
@@ -92,8 +92,8 @@ export function CategoriaFormModal({ categoria, onClose }: { categoria: Categori
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-[12px] text-tinta-suave">Recorrência</label>
-          <select value={recorrencia} onChange={(e) => setRecorrencia(e.target.value as RecorrenciaCategoria)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none">
+          <label className="mb-1 block text-xs font-medium text-slate-500">Recorrência</label>
+          <select value={recorrencia} onChange={(e) => setRecorrencia(e.target.value as RecorrenciaCategoria)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             {RECORRENCIAS.map((r) => (
               <option key={r} value={r}>
                 {r}

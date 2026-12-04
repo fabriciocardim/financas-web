@@ -112,13 +112,13 @@ export function EditarLancamentoModal({
         title="Pagamento de fatura"
         onClose={onClose}
         footer={
-          <button onClick={excluir} className="px-4 py-2 text-[13px] font-medium text-despesa hover:underline">
+          <button onClick={excluir} className="rounded-lg px-4 py-2 text-sm font-medium text-despesa hover:bg-red-50">
             Excluir
           </button>
         }
       >
-        <p className="text-[13px] text-tinta-suave">{lancamento.descricao}</p>
-        <p className="cifra text-xl text-despesa">
+        <p className="text-sm text-slate-600">{lancamento.descricao}</p>
+        <p className="text-lg font-semibold text-despesa">
           {(lancamento.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
         </p>
       </Modal>
@@ -131,16 +131,16 @@ export function EditarLancamentoModal({
       onClose={onClose}
       footer={
         <>
-          <button onClick={excluir} className="mr-auto px-4 py-2 text-[13px] font-medium text-despesa hover:underline">
+          <button onClick={excluir} className="mr-auto rounded-lg px-4 py-2 text-sm font-medium text-despesa hover:bg-red-50">
             Excluir
           </button>
-          <button onClick={onClose} className="px-4 py-2 text-[13px] text-tinta-suave hover:text-tinta">
+          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-500 hover:bg-slate-100">
             Cancelar
           </button>
           <button
             onClick={salvar}
             disabled={salvando}
-            className="bg-ledger-500 px-4 py-2 text-[13px] font-medium text-papel-alto hover:bg-ledger-600 disabled:opacity-60"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {salvando ? "Salvando…" : "Salvar"}
           </button>
@@ -148,14 +148,14 @@ export function EditarLancamentoModal({
       }
     >
       {ehTransferencia && perna && (
-        <p className="border border-linha bg-papel px-3 py-2 text-[12px] text-tinta-suave">
+        <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
           {lancamento.valorCentavos < 0 ? "Saída para" : "Entrada de"}: conta vinculada à outra perna desta
           transferência (id {perna.id.slice(0, 8)})
         </p>
       )}
 
       <div>
-        <label className="mb-1 block text-[12px] text-tinta-suave">Valor</label>
+        <label className="mb-1 block text-xs font-medium text-slate-500">Valor</label>
         <CampoValor
           valorCentavos={valorExibidoCentavos}
           onChange={setValorExibidoCentavos}
@@ -165,27 +165,27 @@ export function EditarLancamentoModal({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-[12px] text-tinta-suave">Data</label>
+          <label className="mb-1 block text-xs font-medium text-slate-500">Data</label>
           <input
             type="date"
             value={data}
             onChange={(e) => setData(e.target.value)}
-            className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="mb-1 block text-[12px] text-tinta-suave">Descrição</label>
+          <label className="mb-1 block text-xs font-medium text-slate-500">Descrição</label>
           <input
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
       </div>
 
       {temCategoria && (
         <div>
-          <label className="mb-1 block text-[12px] text-tinta-suave">Categoria</label>
+          <label className="mb-1 block text-xs font-medium text-slate-500">Categoria</label>
           <SeletorCategoria
             grupos={grupos}
             value={categoriaId}
@@ -196,30 +196,30 @@ export function EditarLancamentoModal({
       )}
 
       <div>
-        <label className="mb-1 block text-[12px] text-tinta-suave">Observação</label>
+        <label className="mb-1 block text-xs font-medium text-slate-500">Observação</label>
         <input
           value={observacao}
           onChange={(e) => setObservacao(e.target.value)}
-          className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         />
       </div>
 
       {temCategoria && lancamento.contaId && (
-        <div className="border-t border-linha pt-3">
+        <div className="border-t border-slate-100 pt-3">
           {!mostrarTransferir ? (
             <button
               onClick={() => setMostrarTransferir(true)}
-              className="text-[13px] font-medium text-ledger-600 underline underline-offset-2 hover:text-ledger-700"
+              className="text-sm font-medium text-brand-600 hover:text-brand-700"
             >
               Transformar em transferência
             </button>
           ) : (
             <div className="space-y-2">
-              <label className="block text-[12px] text-tinta-suave">Conta destino</label>
+              <label className="block text-xs font-medium text-slate-500">Conta destino</label>
               <select
                 value={contaDestinoId ?? ""}
                 onChange={(e) => setContaDestinoId(e.target.value)}
-                className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               >
                 <option value="" disabled>
                   Selecione
@@ -232,7 +232,7 @@ export function EditarLancamentoModal({
               </select>
               <button
                 onClick={transformarEmTransferencia}
-                className="bg-tinta px-3 py-1.5 text-[12px] font-medium text-papel-alto"
+                className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
               >
                 Confirmar
               </button>

@@ -12,16 +12,16 @@ export function Modal({
   footer?: ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-tinta/40 sm:items-center">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border-t border-linha bg-papel-alto p-5 sm:rounded-sm sm:border">
-        <div className="mb-4 flex items-center justify-between border-b border-linha pb-3">
-          <h2 className="font-serif text-lg italic text-tinta">{title}</h2>
-          <button onClick={onClose} className="text-tinta-suave hover:text-tinta" aria-label="Fechar">
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30 sm:items-center">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600" aria-label="Fechar">
             ✕
           </button>
         </div>
         <div className="space-y-4">{children}</div>
-        {footer && <div className="mt-5 flex justify-end gap-2 border-t border-linha pt-4">{footer}</div>}
+        {footer && <div className="mt-5 flex justify-end gap-2">{footer}</div>}
       </div>
     </div>
   );

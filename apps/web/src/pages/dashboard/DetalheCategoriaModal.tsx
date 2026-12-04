@@ -24,19 +24,19 @@ export function DetalheCategoriaModal({
 
   return (
     <Modal title={rotulo} onClose={onClose}>
-      <div className="divide-y divide-linha">
+      <div className="divide-y divide-slate-100">
         {lancamentos.map((l) => (
           <div key={l.id} className="flex items-center justify-between py-2">
             <div>
-              <p className="font-serif text-[14px] text-tinta">{l.descricao}</p>
-              <p className="cifra text-[11px] text-tinta-suave">{l.data.slice(8, 10)}/{l.data.slice(5, 7)}</p>
+              <p className="text-sm text-slate-800">{l.descricao}</p>
+              <p className="text-xs text-slate-400">{l.data.slice(8, 10)}/{l.data.slice(5, 7)}</p>
             </div>
-            <span className={`cifra text-[13px] ${tipo === "RECEITA" ? "text-receita" : "text-despesa"}`}>
+            <span className={tipo === "RECEITA" ? "text-sm font-medium text-receita" : "text-sm font-medium text-despesa"}>
               {formatCentavosBRL(valorExibido(l))}
             </span>
           </div>
         ))}
-        {lancamentos.length === 0 && <p className="py-4 text-center text-[13px] text-tinta-suave">Nada neste mês.</p>}
+        {lancamentos.length === 0 && <p className="py-4 text-center text-sm text-slate-400">Nada neste mês.</p>}
       </div>
     </Modal>
   );

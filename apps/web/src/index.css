@@ -9,20 +9,5 @@ body,
 }
 
 body {
-  @apply bg-papel text-tinta antialiased font-mono text-[14px];
-}
-
-::selection {
-  background-color: #cfe0d6;
-}
-
-:focus-visible {
-  outline: 2px solid #2f5c4b;
-  outline-offset: 2px;
-}
-
-.cifra {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-feature-settings: "tnum" 1;
-  font-variant-numeric: tabular-nums;
+  @apply bg-slate-50 text-slate-900 antialiased;
 }

@@ -21,37 +21,37 @@ export function ContasPage() {
   return (
     <div className="space-y-4 pb-10">
       <div className="flex items-center justify-between">
-        <h1 className="font-serif text-xl italic text-tinta">Contas</h1>
-        <button onClick={() => setEditando("novo")} className="bg-ledger-500 px-3 py-2 text-[13px] font-medium text-papel-alto hover:bg-ledger-600">
+        <h1 className="text-lg font-semibold text-slate-900">Contas</h1>
+        <button onClick={() => setEditando("novo")} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700">
           + Nova conta
         </button>
       </div>
 
-      <label className="flex items-center gap-2 text-[13px] text-tinta-suave">
+      <label className="flex items-center gap-2 text-sm text-slate-600">
         <input type="checkbox" checked={incluirInativas} onChange={(e) => setIncluirInativas(e.target.checked)} />
         Mostrar arquivadas
       </label>
 
-      <div className="divide-y divide-linha border border-linha bg-papel-alto">
+      <div className="divide-y divide-slate-100 rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
         {contas.map((conta) => (
           <div key={conta.id} className="flex items-center justify-between gap-3 px-4 py-3">
             <button onClick={() => setEditando(conta)} className="min-w-0 flex-1 text-left">
-              <p className="truncate font-serif text-[15px] text-tinta">
-                {conta.nome} {!conta.ativa && <span className="text-[11px] text-tinta-suave">(arquivada)</span>}
+              <p className="truncate text-sm font-medium text-slate-900">
+                {conta.nome} {!conta.ativa && <span className="text-xs text-slate-400">(arquivada)</span>}
               </p>
-              <p className="text-[12px] text-tinta-suave">{conta.titular?.nome} · {conta.instituicao || conta.tipo}</p>
+              <p className="text-xs text-slate-500">{conta.titular?.nome} · {conta.instituicao || conta.tipo}</p>
             </button>
             <div className="text-right">
-              <p className="cifra text-[14px] text-tinta">
+              <p className="text-sm font-semibold text-slate-900">
                 {conta.saldoAtualCentavos != null ? formatCentavosBRL(conta.saldoAtualCentavos) : "—"}
               </p>
-              <button onClick={() => alternarAtiva(conta)} className="text-[12px] text-ledger-600 hover:underline">
+              <button onClick={() => alternarAtiva(conta)} className="text-xs text-brand-600 hover:underline">
                 {conta.ativa ? "Arquivar" : "Reativar"}
               </button>
             </div>
           </div>
         ))}
-        {contas.length === 0 && <p className="px-4 py-8 text-center text-[13px] text-tinta-suave">Nenhuma conta cadastrada.</p>}
+        {contas.length === 0 && <p className="px-4 py-8 text-center text-sm text-slate-400">Nenhuma conta cadastrada.</p>}
       </div>
 
       {editando && <ContaFormModal conta={editando === "novo" ? null : editando} onClose={() => setEditando(null)} />}

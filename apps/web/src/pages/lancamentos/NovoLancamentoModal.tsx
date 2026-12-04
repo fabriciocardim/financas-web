@@ -82,13 +82,13 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className="px-4 py-2 text-[13px] text-tinta-suave hover:text-tinta">
+          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-500 hover:bg-slate-100">
             Cancelar
           </button>
           <button
             onClick={salvar}
             disabled={salvando}
-            className="bg-ledger-500 px-4 py-2 text-[13px] font-medium text-papel-alto hover:bg-ledger-600 disabled:opacity-60"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {salvando ? "Salvando…" : "Salvar"}
           </button>
@@ -96,23 +96,23 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
       }
     >
       <div>
-        <label className="mb-1 block text-[12px] text-tinta-suave">Valor</label>
+        <label className="mb-1 block text-xs font-medium text-slate-500">Valor</label>
         <CampoValor valorCentavos={valorCentavos} onChange={setValorCentavos} autoFocus />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-[12px] text-tinta-suave">Data</label>
+          <label className="mb-1 block text-xs font-medium text-slate-500">Data</label>
           <input
             type="date"
             value={data}
             onChange={(e) => setData(e.target.value)}
-            className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="mb-1 block text-[12px] text-tinta-suave">Tipo</label>
-          <div className="flex gap-1 border border-linha bg-papel p-1">
+          <label className="mb-1 block text-xs font-medium text-slate-500">Tipo</label>
+          <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
             {(["DESPESA", "RECEITA"] as const).map((t) => (
               <button
                 key={t}
@@ -121,8 +121,8 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
                   setCategoriaId(null);
                 }}
                 className={clsx(
-                  "flex-1 py-1.5 text-[12px] font-medium transition",
-                  tipo === t ? "bg-papel-alto" : "text-tinta-suave",
+                  "flex-1 rounded-md py-1.5 text-xs font-medium transition",
+                  tipo === t ? "bg-white shadow-sm" : "text-slate-500",
                   tipo === t && t === "DESPESA" && "text-despesa",
                   tipo === t && t === "RECEITA" && "text-receita",
                 )}
@@ -135,17 +135,17 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
       </div>
 
       <div>
-        <label className="mb-1 block text-[12px] text-tinta-suave">Descrição</label>
+        <label className="mb-1 block text-xs font-medium text-slate-500">Descrição</label>
         <input
           value={descricao}
           onChange={(e) => setDescricao(e.target.value)}
-          className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           placeholder="Ex: Supermercado"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-[12px] text-tinta-suave">Categoria</label>
+        <label className="mb-1 block text-xs font-medium text-slate-500">Categoria</label>
         <SeletorCategoria
           grupos={grupos}
           value={categoriaId}
@@ -155,17 +155,17 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
       </div>
 
       <div>
-        <label className="mb-1 block text-[12px] text-tinta-suave">Conta ou cartão</label>
-        <div className="mb-2 flex gap-1 border border-linha bg-papel p-1">
+        <label className="mb-1 block text-xs font-medium text-slate-500">Conta ou cartão</label>
+        <div className="mb-2 flex gap-1 rounded-lg bg-slate-100 p-1">
           <button
             onClick={() => setUsaCartao(false)}
-            className={clsx("flex-1 py-1.5 text-[12px] font-medium", !usaCartao ? "bg-papel-alto text-tinta" : "text-tinta-suave")}
+            className={clsx("flex-1 rounded-md py-1.5 text-xs font-medium", !usaCartao ? "bg-white shadow-sm" : "text-slate-500")}
           >
             Conta
           </button>
           <button
             onClick={() => setUsaCartao(true)}
-            className={clsx("flex-1 py-1.5 text-[12px] font-medium", usaCartao ? "bg-papel-alto text-tinta" : "text-tinta-suave")}
+            className={clsx("flex-1 rounded-md py-1.5 text-xs font-medium", usaCartao ? "bg-white shadow-sm" : "text-slate-500")}
           >
             Cartão
           </button>
@@ -174,7 +174,7 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
           <select
             value={contaId ?? ""}
             onChange={(e) => setContaId(e.target.value)}
-            className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           >
             <option value="" disabled>
               Selecione a conta
@@ -190,7 +190,7 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
             <select
               value={cartaoId ?? ""}
               onChange={(e) => setCartaoId(e.target.value)}
-              className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             >
               <option value="" disabled>
                 Selecione o cartão
@@ -202,13 +202,13 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
               ))}
             </select>
             <div className="mt-2">
-              <label className="mb-1 block text-[12px] text-tinta-suave">Número de parcelas</label>
+              <label className="mb-1 block text-xs font-medium text-slate-500">Número de parcelas</label>
               <input
                 type="number"
                 min={1}
                 value={numeroParcelas}
                 onChange={(e) => setNumeroParcelas(e.target.value)}
-                className="w-24 border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+                className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
           </>

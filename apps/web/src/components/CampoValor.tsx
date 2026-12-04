@@ -44,7 +44,7 @@ export function CampoValor({
       placeholder="0,00"
       className={
         className ??
-        "cifra w-full border border-linha bg-papel-alto px-3 py-2 text-right text-lg text-tinta focus:border-ledger-500 focus:outline-none"
+        "w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-lg font-medium focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       }
     />
   );

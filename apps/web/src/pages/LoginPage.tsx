@@ -25,52 +25,53 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex h-full items-center justify-center bg-papel px-4">
-      <form onSubmit={onSubmit} className="w-full max-w-sm border border-linha bg-papel-alto p-8">
-        <div className="mb-6 border-b border-linha pb-5 text-center">
-          <h1 className="font-serif text-2xl italic text-tinta">Finanças</h1>
-          <p className="mt-1 text-[13px] text-tinta-suave">Controle financeiro da família</p>
+    <div className="flex h-full items-center justify-center px-4">
+      <form
+        onSubmit={onSubmit}
+        className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200"
+      >
+        <div className="text-center">
+          <h1 className="text-xl font-semibold text-slate-900">Finanças</h1>
+          <p className="mt-1 text-sm text-slate-500">Controle financeiro da família</p>
         </div>
 
-        <div className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-[12px] text-tinta-suave" htmlFor="email">
-              E-mail
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[12px] text-tinta-suave" htmlFor="senha">
-              Senha
-            </label>
-            <input
-              id="senha"
-              type="password"
-              required
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
-            />
-          </div>
-
-          {erro && <p className="text-[13px] text-despesa">{erro}</p>}
-
-          <button
-            type="submit"
-            disabled={enviando}
-            className="w-full bg-ledger-500 px-3 py-2.5 text-[13px] font-medium text-papel-alto transition hover:bg-ledger-600 disabled:opacity-60"
-          >
-            {enviando ? "Entrando…" : "Entrar"}
-          </button>
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-slate-700" htmlFor="email">
+            E-mail
+          </label>
+          <input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+          />
         </div>
+
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-slate-700" htmlFor="senha">
+            Senha
+          </label>
+          <input
+            id="senha"
+            type="password"
+            required
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+          />
+        </div>
+
+        {erro && <p className="text-sm text-despesa">{erro}</p>}
+
+        <button
+          type="submit"
+          disabled={enviando}
+          className="w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:opacity-60"
+        >
+          {enviando ? "Entrando…" : "Entrar"}
+        </button>
       </form>
     </div>
   );
