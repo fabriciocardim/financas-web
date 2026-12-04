@@ -68,6 +68,24 @@ npm run dev               # http://localhost:5173 (proxy para a API em /api)
 
 Abra `http://localhost:5173`, faça login com um dos usuários acima.
 
+### Importar dados reais do app original (.fsync)
+
+Se você tem um backup exportado da tela "Backup" do app Android original (arquivo `.fsync`), pode
+importar seus dados reais (membros, contas, cartões, categorias, lançamentos, orçamento) no lugar dos
+dados de exemplo do seed:
+
+```bash
+cd apps/api
+FSYNC_PASSWORD='senha-usada-ao-exportar-o-backup' npm run import:fsync -- /caminho/para/arquivo.fsync
+```
+
+**Atenção:** isso apaga lançamentos, orçamento, cadastros e usuários de login atuais antes de importar
+(mesmo efeito do "restaurar backup" no app original — substitui tudo). Para cada membro importado é
+criado um login `{prefixo-em-minúsculo}@financas.local`, com a senha `financas123` (ou o valor da
+variável `IMPORT_LOGIN_PASSWORD`, se definida); troque a senha depois de entrar. Dados fora do escopo do
+MVP (ativos, dívidas, importações de extrato, faturas manuais, conciliação) não são importados — só
+cadastros, lançamentos e orçamento.
+
 ### Build de produção
 
 ```bash

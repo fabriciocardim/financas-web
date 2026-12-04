@@ -10,9 +10,11 @@
     "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "seed": "tsx src/seed.ts"
+    "seed": "tsx src/seed.ts",
+    "import:fsync": "tsx scripts/import-fsync.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^2.4.0",
     "@prisma/client": "^5.20.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",
