@@ -8,3 +8,4 @@ build/
 *.db-journal
 .DS_Store
 coverage/
+*.tsbuildinfo
