@@ -1,0 +1,101 @@
+# Finanças (web)
+
+Reescrita web (Node.js + React) do app `financas-app` (Kotlin Multiplatform, Android), um controle
+financeiro familiar que substitui a planilha `Controle_Financeiro_2026.xlsx`.
+
+Diferente do app original (local-first, sem backend, sync por arquivo entre dois aparelhos), esta versão
+usa um backend com banco compartilhado e login — os dois membros da família acessam os mesmos dados pela
+web, sem precisar trocar arquivos.
+
+## Escopo desta primeira versão (MVP)
+
+Implementado:
+
+- Login (e-mail/senha) e sessão por cookie.
+- Cadastros: membros (fixos, 2), contas, cartões, grupos (fixos, seed) e categorias (CRUD completo:
+  criar/editar/arquivar/excluir).
+- Lançamentos: lançamento rápido (receita/despesa, conta ou cartão, parcelamento), edição, exclusão com
+  desfazer, transferência entre contas, transformar lançamento em transferência, filtro por conta, busca,
+  navegação por mês com totais.
+- Orçamento anual por categoria/mês: aba Padrão + Jan..Dez, "restaurar padrão", "aplicar daqui até
+  dezembro"/"a todos os meses", "forçar padrão em todos os meses", "copiar de {ano anterior}", média
+  sugerida (3/6/12 meses), busca e filtro "só sem orçamento".
+- Dashboard: alternador Mês/Ano, saldo do mês/acumulado/em contas, blocos Receitas/Despesas com
+  detalhamento por categoria (com drill-down dos lançamentos), por membro e por conta; dashboard anual por
+  grupo/categoria.
+
+Fora desta primeira versão (planejado para fases seguintes, ver `/tmp` do levantamento de domínio ou pedir
+que seja retomado): importação de extrato/fatura (parsers de banco), faturas de cartão, patrimônio e
+avaliação de ativos, dívidas (Price/SAC), fechamento de mês com conciliação (CK-01), alertas de padrão
+(CK-02), sugestões de orçamento (CK-03), sugestão automática de categoria ao digitar (RN-10), "dividir
+lançamento em várias categorias" e "recategorizar em lote" (nunca existiram de fato no app original, apesar
+de descritos na PRD).
+
+## Stack
+
+- **Backend** (`apps/api`): Node.js, TypeScript, Express, Prisma + SQLite, Zod, JWT em cookie httpOnly.
+- **Frontend** (`apps/web`): React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Router.
+
+## Como rodar
+
+Pré-requisito: Node.js 20+.
+
+```bash
+npm install
+```
+
+### Backend
+
+```bash
+cd apps/api
+cp .env.example .env   # ajuste JWT_SECRET em produção
+npx prisma migrate dev
+npm run seed            # cria grupos/categorias/2 membros + 2 usuários de login
+npm run dev              # http://localhost:4000
+```
+
+Usuários criados pelo seed (troque a senha depois de logar):
+
+- `membro1@financas.local` / `financas123`
+- `membro2@financas.local` / `financas123`
+
+### Frontend
+
+```bash
+cd apps/web
+npm run dev               # http://localhost:5173 (proxy para a API em /api)
+```
+
+Abra `http://localhost:5173`, faça login com um dos usuários acima.
+
+### Build de produção
+
+```bash
+npm run build   # roda build do backend (tsc) e do frontend (vite build), na raiz do monorepo
+```
+
+## Estrutura
+
+```
+apps/
+  api/            API Express + Prisma
+    prisma/       schema.prisma + migrations
+    src/
+      routes/     um router por domínio (auth, contas, cartoes, categorias, lancamentos, orcamento, dashboard)
+      lib/        regras de negócio puras (money, competência, orçamento, dashboard) + auth
+      seed.ts      grupos/categorias/membros/usuários iniciais
+  web/            SPA React
+    src/
+      api/        clientes HTTP por domínio
+      pages/      uma pasta por tela (lancamentos, orcamento, dashboard, contas, cartoes, categorias)
+      components/ componentes compartilhados (Modal, CampoValor com máscara, SeletorMes, ...)
+      context/    autenticação e toast/undo
+```
+
+## Notas de fidelidade ao app original
+
+O comportamento de negócio (sinal de valores, competência de cartão, regras RN-12 de orçamento, fórmulas
+do dashboard etc.) foi extraído do código-fonte Kotlin real do `financas-app`, não da documentação (PRD e
+roadmap estavam desatualizados em alguns pontos — por exemplo, duas funcionalidades descritas na PRD
+("dividir lançamento em categorias" e "recategorizar em lote") nunca chegaram a ser implementadas no app
+original, e não foram replicadas aqui por não terem uma referência real de comportamento).

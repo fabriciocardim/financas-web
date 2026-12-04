@@ -1,0 +1,52 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { ToastProvider } from "@/context/ToastContext";
+import { AppLayout } from "@/components/AppLayout";
+import { LoginPage } from "@/pages/LoginPage";
+import { HomePage } from "@/pages/placeholders";
+import { LancamentosPage } from "@/pages/lancamentos/LancamentosPage";
+import { DashboardPage } from "@/pages/dashboard/DashboardPage";
+import { OrcamentoPage } from "@/pages/orcamento/OrcamentoPage";
+import { ContasPage } from "@/pages/contas/ContasPage";
+import { CartoesPage } from "@/pages/cartoes/CartoesPage";
+import { CategoriasPage } from "@/pages/categorias/CategoriasPage";
+
+const queryClient = new QueryClient();
+
+function PrivateRoute({ children }: { children: JSX.Element }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  return children;
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+      <ToastProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/"
+            element={
+              <PrivateRoute>
+                <AppLayout />
+              </PrivateRoute>
+            }
+          >
+            <Route index element={<HomePage />} />
+            <Route path="lancamentos" element={<LancamentosPage />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="orcamento" element={<OrcamentoPage />} />
+            <Route path="contas" element={<ContasPage />} />
+            <Route path="cartoes" element={<CartoesPage />} />
+            <Route path="categorias" element={<CategoriasPage />} />
+          </Route>
+        </Routes>
+      </ToastProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}

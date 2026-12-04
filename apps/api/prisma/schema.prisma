@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite não suporta enum nativo no Prisma: os valores abaixo são validados
+// em código (ver src/lib/enums.ts) e documentados aqui como referência.
+//
+// TipoGrupo:             RENDA | DESPESA
+// NaturezaCategoria:     FIXA | VARIAVEL | EVENTUAL
+// RecorrenciaCategoria:  MENSAL | ANUAL | NENHUMA
+// TipoConta:             CORRENTE | POUPANCA | INVESTIMENTO | PREVIDENCIA | ESPECIE
+// TipoLancamento:        RECEITA | DESPESA | TRANSFERENCIA | PAGAMENTO_FATURA | AJUSTE
+// OrigemLancamento:      MANUAL | IMPORTACAO
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  membroId     String   @unique
+  membro       Membro   @relation(fields: [membroId], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model Membro {
+  id          String       @id @default(uuid())
+  nome        String
+  prefixo     String       @unique
+  user        User?
+  contas      Conta[]
+  cartoes     Cartao[]
+  lancamentos Lancamento[]
+  createdAt   DateTime     @default(now())
+}
+
+model Conta {
+  id                   String       @id @default(uuid())
+  nome                 String
+  instituicao          String?
+  tipo                 String // TipoConta
+  titularId            String
+  titular              Membro       @relation(fields: [titularId], references: [id])
+  liquidezUsoImediato  Boolean      @default(true)
+  saldoInicialCentavos Int          @default(0)
+  saldoInicialData     DateTime     @default(now())
+  ativa                Boolean      @default(true)
+  apareceNoPatrimonio  Boolean      @default(true)
+  lancamentos          Lancamento[]
+  cartoesPagamento     Cartao[]     @relation("ContaPagamento")
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+}
+
+model Cartao {
+  id               String       @id @default(uuid())
+  nome             String
+  bandeira         String?
+  final4           String?
+  titularId        String
+  titular          Membro       @relation(fields: [titularId], references: [id])
+  diaFechamento    Int
+  diaVencimento    Int
+  contaPagamentoId String?
+  contaPagamento   Conta?       @relation("ContaPagamento", fields: [contaPagamentoId], references: [id])
+  limiteCentavos   Int?
+  ativo            Boolean      @default(true)
+  lancamentos      Lancamento[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model Grupo {
+  id         String      @id @default(uuid())
+  nome       String
+  tipo       String // TipoGrupo
+  ordem      Int
+  categorias Categoria[]
+}
+
+model Categoria {
+  id          String          @id @default(uuid())
+  nome        String
+  grupoId     String
+  grupo       Grupo           @relation(fields: [grupoId], references: [id])
+  natureza    String          @default("VARIAVEL") // NaturezaCategoria
+  recorrencia String          @default("NENHUMA") // RecorrenciaCategoria
+  diaEsperado Int?
+  arquivada   Boolean         @default(false)
+  lancamentos Lancamento[]
+  orcamentos  OrcamentoItem[]
+
+  @@unique([nome, grupoId])
+}
+
+model Lancamento {
+  id                  String     @id @default(uuid())
+  data                DateTime
+  competencia         String // "AAAA-MM"
+  descricaoOriginal   String?
+  descricao           String
+  valorCentavos       Int // despesa negativa, receita positiva (RN-13)
+  tipo                String // TipoLancamento
+  categoriaId         String?
+  categoria           Categoria? @relation(fields: [categoriaId], references: [id])
+  contaId             String?
+  conta               Conta?     @relation(fields: [contaId], references: [id])
+  cartaoId            String?
+  cartao              Cartao?    @relation(fields: [cartaoId], references: [id])
+  membroId            String
+  membro              Membro     @relation(fields: [membroId], references: [id])
+  origem              String     @default("MANUAL") // OrigemLancamento
+  importacaoId        String?
+  hashDedup           String?
+  parcelaNumero       Int?
+  parcelaTotal        Int?
+  grupoParcelamentoId String?
+  estornoDeId         String?
+  observacao          String?
+  transferenciaId     String? // compartilhado pelas 2 pernas (saída/entrada), não único
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@index([competencia])
+  @@index([contaId])
+  @@index([cartaoId])
+  @@index([categoriaId])
+  @@index([membroId])
+  @@index([transferenciaId])
+  @@index([grupoParcelamentoId])
+}
+
+model OrcamentoItem {
+  id            String    @id @default(uuid())
+  ano           Int
+  mes           Int // 1-12 (mes=1 é o "padrão" da categoria no ano, RN-12)
+  categoriaId   String
+  categoria     Categoria @relation(fields: [categoriaId], references: [id])
+  valorCentavos Int
+  sobrescrito   Boolean   @default(false) // marca histórica; UI recalcula "Ajustado" por diferença, não usa este campo
+
+  @@unique([ano, mes, categoriaId])
+  @@index([ano])
+}
