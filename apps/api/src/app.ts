@@ -11,6 +11,8 @@ import { cartoesRouter } from "./routes/cartoes.js";
 import { lancamentosRouter } from "./routes/lancamentos.js";
 import { orcamentoRouter } from "./routes/orcamento.js";
 import { dashboardRouter } from "./routes/dashboard.js";
+import { ativosRouter } from "./routes/ativos.js";
+import { patrimonioRouter } from "./routes/patrimonio.js";
 
 export function createApp() {
   const app = express();
@@ -32,6 +34,8 @@ export function createApp() {
   app.use("/api/lancamentos", lancamentosRouter);
   app.use("/api/orcamento", orcamentoRouter);
   app.use("/api/dashboard", dashboardRouter);
+  app.use("/api/ativos", ativosRouter);
+  app.use("/api/patrimonio", patrimonioRouter);
 
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(err);

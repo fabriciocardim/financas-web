@@ -1,5 +1,7 @@
 import { prisma } from "../prisma.js";
-import { avancar } from "./competencia.js";
+import { saldoTotalContas } from "./patrimonio-service.js";
+
+export { saldoTotalContas };
 
 type LancamentoFino = {
   id: string;
@@ -96,25 +98,6 @@ async function lancamentosDoAno(ano: number, categoriaId?: string): Promise<Lanc
     },
     select: SELECT_FINO,
   });
-}
-
-/** Leitura pura: contas ativas que aparecem no patrimônio, saldo inicial + lançamentos até o fim do mês. */
-export async function saldoTotalContas(mes: string): Promise<number | null> {
-  const contas = await prisma.conta.findMany({
-    where: { ativa: true, apareceNoPatrimonio: true },
-  });
-  if (contas.length === 0) return null;
-
-  const fimDoMes = new Date(avancar(mes, 1) + "-01T00:00:00.000Z");
-  let total = 0;
-  for (const conta of contas) {
-    const agregado = await prisma.lancamento.aggregate({
-      where: { contaId: conta.id, data: { lt: fimDoMes } },
-      _sum: { valorCentavos: true },
-    });
-    total += conta.saldoInicialCentavos + (agregado._sum.valorCentavos ?? 0);
-  }
-  return total;
 }
 
 function montarBlocos(lancamentos: LancamentoFino[], categorias: Map<string, string>, membros: Map<string, string>, contas: Map<string, string>) {

@@ -3,6 +3,7 @@ export type NaturezaCategoria = "FIXA" | "VARIAVEL" | "EVENTUAL";
 export type RecorrenciaCategoria = "MENSAL" | "ANUAL" | "NENHUMA";
 export type TipoConta = "CORRENTE" | "POUPANCA" | "INVESTIMENTO" | "PREVIDENCIA" | "ESPECIE";
 export type TipoLancamento = "RECEITA" | "DESPESA" | "TRANSFERENCIA" | "PAGAMENTO_FATURA" | "AJUSTE";
+export type TipoAtivo = "IMOVEL" | "VEICULO" | "BEM_MOVEL" | "OUTRO";
 
 export interface Membro {
   id: string;
@@ -139,4 +140,44 @@ export interface DashboardAnual {
   despesaAno: number;
   receitaAno: number;
   grupos: DashboardAnualGrupo[];
+}
+
+export interface AvaliacaoAtivo {
+  id: string;
+  ativoId: string;
+  competencia: string;
+  valorCentavos: number;
+}
+
+export interface Ativo {
+  id: string;
+  tipo: TipoAtivo;
+  nome: string;
+  titularId: string;
+  titular?: Membro;
+  valorAquisicaoCentavos: number;
+  dataAquisicao: string;
+  arquivado: boolean;
+}
+
+export interface ContaComSaldo {
+  conta: Conta;
+  saldoCentavos: number;
+  divergenciaCentavos: number | null;
+  conferida: boolean;
+}
+
+export interface GrupoPorTitular {
+  titularId: string;
+  titularNome: string;
+  itens: ContaComSaldo[];
+}
+
+export interface ResumoPatrimonio {
+  mes: string;
+  contasPorTitular: GrupoPorTitular[];
+  investimentosPorTitular: GrupoPorTitular[];
+  bens: { ativo: Ativo; valorCentavos: number }[];
+  passivos: ResumoFatura[];
+  patrimonioLiquido: number;
 }

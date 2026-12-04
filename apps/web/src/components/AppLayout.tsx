@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: "/contas", label: "Contas" },
   { to: "/cartoes/fatura", label: "Cartões" },
   { to: "/categorias", label: "Categorias" },
+  { to: "/patrimonio", label: "Patrimônio" },
 ];
 
 export function AppLayout() {

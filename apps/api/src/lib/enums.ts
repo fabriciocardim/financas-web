@@ -27,3 +27,6 @@ export type TipoLancamento = (typeof TIPO_LANCAMENTO)[number];
 
 export const ORIGEM_LANCAMENTO = ["MANUAL", "IMPORTACAO"] as const;
 export type OrigemLancamento = (typeof ORIGEM_LANCAMENTO)[number];
+
+export const TIPO_ATIVO = ["IMOVEL", "VEICULO", "BEM_MOVEL", "OUTRO"] as const;
+export type TipoAtivo = (typeof TIPO_ATIVO)[number];

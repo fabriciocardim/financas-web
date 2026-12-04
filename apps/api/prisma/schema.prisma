@@ -16,6 +16,7 @@ datasource db {
 // TipoConta:             CORRENTE | POUPANCA | INVESTIMENTO | PREVIDENCIA | ESPECIE
 // TipoLancamento:        RECEITA | DESPESA | TRANSFERENCIA | PAGAMENTO_FATURA | AJUSTE
 // OrigemLancamento:      MANUAL | IMPORTACAO
+// TipoAtivo:             IMOVEL | VEICULO | BEM_MOVEL | OUTRO
 
 model User {
   id           String   @id @default(uuid())
@@ -34,25 +35,28 @@ model Membro {
   contas      Conta[]
   cartoes     Cartao[]
   lancamentos Lancamento[]
+  ativos      Ativo[]
   createdAt   DateTime     @default(now())
 }
 
 model Conta {
-  id                   String       @id @default(uuid())
+  id                   String                  @id @default(uuid())
   nome                 String
   instituicao          String?
   tipo                 String // TipoConta
   titularId            String
-  titular              Membro       @relation(fields: [titularId], references: [id])
-  liquidezUsoImediato  Boolean      @default(true)
-  saldoInicialCentavos Int          @default(0)
-  saldoInicialData     DateTime     @default(now())
-  ativa                Boolean      @default(true)
-  apareceNoPatrimonio  Boolean      @default(true)
+  titular              Membro                  @relation(fields: [titularId], references: [id])
+  liquidezUsoImediato  Boolean                 @default(true)
+  saldoInicialCentavos Int                     @default(0)
+  saldoInicialData     DateTime                @default(now())
+  ativa                Boolean                 @default(true)
+  apareceNoPatrimonio  Boolean                 @default(true)
   lancamentos          Lancamento[]
-  cartoesPagamento     Cartao[]     @relation("ContaPagamento")
-  createdAt            DateTime     @default(now())
-  updatedAt            DateTime     @updatedAt
+  cartoesPagamento     Cartao[]                @relation("ContaPagamento")
+  saldosConfirmados    SaldoMensalConfirmado[]
+  conferencias         ContaConferida[]
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
 }
 
 model Cartao {
@@ -144,4 +148,53 @@ model OrcamentoItem {
 
   @@unique([ano, mes, categoriaId])
   @@index([ano])
+}
+
+// Bem cadastrado pelo usuário (imóvel, veículo etc.) — não tem saldo calculado, depende de
+// AvaliacaoAtivo mensal manual. "tipo" é fixado na criação (imutável depois na UI).
+model Ativo {
+  id                     String           @id @default(uuid())
+  tipo                   String // TipoAtivo
+  nome                   String
+  titularId              String
+  titular                Membro           @relation(fields: [titularId], references: [id])
+  valorAquisicaoCentavos Int
+  dataAquisicao          DateTime
+  arquivado              Boolean          @default(false)
+  avaliacoes             AvaliacaoAtivo[]
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+}
+
+// Histórico mensal de valor de um Ativo — no máximo 1 por (ativoId, competencia).
+model AvaliacaoAtivo {
+  id            String @id @default(uuid())
+  ativoId       String
+  ativo         Ativo  @relation(fields: [ativoId], references: [id])
+  competencia   String // "AAAA-MM"
+  valorCentavos Int
+
+  @@unique([ativoId, competencia])
+}
+
+// Saldo calculado de uma conta "congelado" ao visitar Patrimônio num mês — base de comparação
+// pra apontar divergência de conciliação no mês seguinte (nunca editado diretamente pelo usuário).
+model SaldoMensalConfirmado {
+  id            String @id @default(uuid())
+  contaId       String
+  conta         Conta  @relation(fields: [contaId], references: [id])
+  competencia   String // "AAAA-MM"
+  saldoCentavos Int
+
+  @@unique([contaId, competencia])
+}
+
+// Marca explícita de "saldo conferido com o banco" num mês (distinta da conciliação automática).
+model ContaConferida {
+  id          String @id @default(uuid())
+  contaId     String
+  conta       Conta  @relation(fields: [contaId], references: [id])
+  competencia String // "AAAA-MM"
+
+  @@unique([contaId, competencia])
 }

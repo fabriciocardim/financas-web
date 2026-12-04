@@ -12,6 +12,7 @@ import { ContasPage } from "@/pages/contas/ContasPage";
 import { CartoesPage } from "@/pages/cartoes/CartoesPage";
 import { CartaoFaturaPage } from "@/pages/cartoes/CartaoFaturaPage";
 import { CategoriasPage } from "@/pages/categorias/CategoriasPage";
+import { PatrimonioPage } from "@/pages/patrimonio/PatrimonioPage";
 
 const queryClient = new QueryClient();
 
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="cartoes/fatura" element={<CartaoFaturaPage />} />
             <Route path="cartoes/fatura/:id" element={<CartaoFaturaPage />} />
             <Route path="categorias" element={<CategoriasPage />} />
+            <Route path="patrimonio" element={<PatrimonioPage />} />
           </Route>
         </Routes>
       </ToastProvider>
