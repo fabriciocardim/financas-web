@@ -144,12 +144,12 @@ export function OrcamentoPage() {
     .reduce((acc, c) => acc + valorDaAba(c.id), 0);
 
   return (
-    <div className="space-y-4 pb-10">
+    <div className="space-y-5 pb-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <select
           value={ano}
           onChange={(e) => setAno(Number(e.target.value))}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium"
+          className="cifra border border-linha bg-papel-alto px-3 py-2 text-[14px] text-tinta focus:border-ledger-500 focus:outline-none"
         >
           {Array.from({ length: anoMaximo - anoMinimo + 1 }, (_, i) => anoMinimo + i).map((a) => (
             <option key={a} value={a}>
@@ -158,23 +158,23 @@ export function OrcamentoPage() {
           ))}
         </select>
         <div className="flex gap-2">
-          <button onClick={copiarDeAnoAnterior} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <button onClick={copiarDeAnoAnterior} className="border border-linha px-3 py-2 text-[12px] text-tinta-suave hover:border-ledger-300 hover:text-tinta">
             Copiar de {ano - 1}
           </button>
-          <button onClick={forcarPadraoTodosOsMeses} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <button onClick={forcarPadraoTodosOsMeses} className="border border-linha px-3 py-2 text-[12px] text-tinta-suave hover:border-ledger-300 hover:text-tinta">
             Forçar padrão em todos os meses
           </button>
         </div>
       </div>
 
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+      <div className="-mx-1 flex gap-1 overflow-x-auto border-b border-linha px-1 pb-0">
         {["Padrão", ...MESES_ABREV].map((label, i) => (
           <button
             key={label}
             onClick={() => setAba(i)}
             className={clsx(
-              "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium",
-              aba === i ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200",
+              "shrink-0 border-b-2 px-3 py-2 text-[12px] font-medium",
+              aba === i ? "border-ledger-500 text-ledger-700" : "border-transparent text-tinta-suave hover:text-tinta",
             )}
           >
             {label}
@@ -182,14 +182,14 @@ export function OrcamentoPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <p className="text-xs text-slate-500">Receita</p>
-          <p className="text-lg font-semibold text-receita">{formatCentavosBRL(receitaTotal)}</p>
+      <div className="grid grid-cols-2 border border-linha">
+        <div className="border-r border-linha p-4">
+          <p className="text-[12px] text-tinta-suave">Receita</p>
+          <p className="cifra mt-1 text-xl text-receita">{formatCentavosBRL(receitaTotal)}</p>
         </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <p className="text-xs text-slate-500">Despesas</p>
-          <p className="text-lg font-semibold text-despesa">{formatCentavosBRL(despesaTotal)}</p>
+        <div className="p-4">
+          <p className="text-[12px] text-tinta-suave">Despesas</p>
+          <p className="cifra mt-1 text-xl text-despesa">{formatCentavosBRL(despesaTotal)}</p>
         </div>
       </div>
 
@@ -198,26 +198,26 @@ export function OrcamentoPage() {
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar categoria…"
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="flex-1 border border-linha bg-papel-alto px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
         />
-        <label className="flex items-center gap-2 text-sm text-slate-600">
+        <label className="flex items-center gap-2 text-[13px] text-tinta-suave">
           <input type="checkbox" checked={soSemOrcamento} onChange={(e) => setSoSemOrcamento(e.target.checked)} />
           Só sem orçamento
         </label>
       </div>
-      <p className="text-xs text-slate-400">
+      <p className="text-[12px] text-tinta-suave">
         {comOrcamento} de {todasCategorias.length} categorias com orçamento
       </p>
 
-      <div className="flex items-center gap-2 text-xs text-slate-500">
+      <div className="flex items-center gap-2 text-[12px] text-tinta-suave">
         <span>Média sugerida:</span>
         {([3, 6, 12] as const).map((n) => (
           <button
             key={n}
             onClick={() => setQuantidadeMedia(n)}
             className={clsx(
-              "rounded-full px-2.5 py-1",
-              quantidadeMedia === n ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600",
+              "border px-2.5 py-1",
+              quantidadeMedia === n ? "border-tinta bg-tinta text-papel-alto" : "border-linha text-tinta-suave",
             )}
           >
             {n}m
@@ -231,19 +231,19 @@ export function OrcamentoPage() {
         const totalGrupo = categorias.reduce((acc, c) => acc + valorDaAba(c.id), 0);
         const aberto = grupoAberto(grupo.id);
         return (
-          <div key={grupo.id} className="rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
+          <div key={grupo.id} className="border border-linha bg-papel-alto">
             <button
               onClick={() => toggleGrupo(grupo.id)}
               className="flex w-full items-center justify-between px-4 py-3 text-left"
             >
-              <span className="text-sm font-medium text-slate-800">{grupo.nome}</span>
-              <span className="flex items-center gap-2 text-sm text-slate-500">
-                {formatCentavosBRL(totalGrupo)}
-                <span className="text-xs">{aberto ? "▾" : "▸"}</span>
+              <span className="font-serif text-[15px] italic text-tinta">{grupo.nome}</span>
+              <span className="flex items-center gap-3 text-[13px] text-tinta-suave">
+                <span className="cifra">{formatCentavosBRL(totalGrupo)}</span>
+                <span className="text-[11px]">{aberto ? "▾" : "▸"}</span>
               </span>
             </button>
             {aberto && (
-              <div className="divide-y divide-slate-100 border-t border-slate-100">
+              <div className="divide-y divide-linha border-t border-linha">
                 {categorias.map((categoria) => (
                   <div key={categoria.id}>
                     <OrcamentoLinha
@@ -259,7 +259,7 @@ export function OrcamentoPage() {
                     <div className="px-4 pb-2">
                       <button
                         onClick={() => aplicarDaqui(categoria.id, valorDaAba(categoria.id))}
-                        className="text-xs text-slate-400 hover:text-brand-600"
+                        className="text-[11px] text-tinta-suave underline-offset-2 hover:text-ledger-600 hover:underline"
                       >
                         {aba === 0 ? "Aplicar a todos os meses" : "Aplicar daqui até dezembro"}
                       </button>

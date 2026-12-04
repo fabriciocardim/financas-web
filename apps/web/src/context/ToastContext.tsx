@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ mostrar }}>
       {children}
       {toast && (
-        <div className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg sm:bottom-6">
+        <div className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 border border-tinta bg-tinta px-4 py-3 text-[13px] text-papel-alto sm:bottom-6">
           <span>{toast.mensagem}</span>
           {toast.acaoLabel && (
             <button
@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 toast.onAcao?.();
                 setToast(null);
               }}
-              className="font-semibold text-brand-300 hover:text-brand-200"
+              className="font-medium text-ledger-100 underline underline-offset-2 hover:text-papel-alto"
             >
               {toast.acaoLabel}
             </button>

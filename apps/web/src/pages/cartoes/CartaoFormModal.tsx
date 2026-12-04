@@ -55,13 +55,13 @@ export function CartaoFormModal({ cartao, onClose }: { cartao: Cartao | null; on
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-500 hover:bg-slate-100">
+          <button onClick={onClose} className="px-4 py-2 text-[13px] text-tinta-suave hover:text-tinta">
             Cancelar
           </button>
           <button
             onClick={salvar}
             disabled={salvando}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+            className="bg-ledger-500 px-4 py-2 text-[13px] font-medium text-papel-alto hover:bg-ledger-600 disabled:opacity-60"
           >
             {salvando ? "Salvando…" : "Salvar"}
           </button>
@@ -70,33 +70,33 @@ export function CartaoFormModal({ cartao, onClose }: { cartao: Cartao | null; on
     >
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Nome</label>
-          <input value={nome} onChange={(e) => setNome(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label className="mb-1 block text-[12px] text-tinta-suave">Nome</label>
+          <input value={nome} onChange={(e) => setNome(e.target.value)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none" />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Bandeira</label>
-          <input value={bandeira} onChange={(e) => setBandeira(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label className="mb-1 block text-[12px] text-tinta-suave">Bandeira</label>
+          <input value={bandeira} onChange={(e) => setBandeira(e.target.value)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none" />
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Final (4 dígitos)</label>
-          <input value={final4} onChange={(e) => setFinal4(e.target.value)} maxLength={4} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label className="mb-1 block text-[12px] text-tinta-suave">Final (4 dígitos)</label>
+          <input value={final4} onChange={(e) => setFinal4(e.target.value)} maxLength={4} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none" />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Fecha dia</label>
-          <input type="number" min={1} max={31} value={diaFechamento} onChange={(e) => setDiaFechamento(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label className="mb-1 block text-[12px] text-tinta-suave">Fecha dia</label>
+          <input type="number" min={1} max={31} value={diaFechamento} onChange={(e) => setDiaFechamento(e.target.value)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none" />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-500">Vence dia</label>
-          <input type="number" min={1} max={31} value={diaVencimento} onChange={(e) => setDiaVencimento(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label className="mb-1 block text-[12px] text-tinta-suave">Vence dia</label>
+          <input type="number" min={1} max={31} value={diaVencimento} onChange={(e) => setDiaVencimento(e.target.value)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none" />
         </div>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-500">Titular</label>
-        <select value={titularId} onChange={(e) => setTitularId(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <label className="mb-1 block text-[12px] text-tinta-suave">Titular</label>
+        <select value={titularId} onChange={(e) => setTitularId(e.target.value)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none">
           <option value="" disabled>
             Selecione
           </option>
@@ -109,8 +109,8 @@ export function CartaoFormModal({ cartao, onClose }: { cartao: Cartao | null; on
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-500">Conta de pagamento</label>
-        <select value={contaPagamentoId} onChange={(e) => setContaPagamentoId(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <label className="mb-1 block text-[12px] text-tinta-suave">Conta de pagamento</label>
+        <select value={contaPagamentoId} onChange={(e) => setContaPagamentoId(e.target.value)} className="w-full border border-linha bg-papel px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none">
           <option value="" disabled>
             Selecione
           </option>
@@ -123,7 +123,7 @@ export function CartaoFormModal({ cartao, onClose }: { cartao: Cartao | null; on
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-500">Limite</label>
+        <label className="mb-1 block text-[12px] text-tinta-suave">Limite</label>
         <CampoValor valorCentavos={limiteCentavos ?? 0} onChange={setLimiteCentavos} />
       </div>
 

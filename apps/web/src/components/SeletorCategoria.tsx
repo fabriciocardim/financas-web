@@ -18,7 +18,7 @@ export function SeletorCategoria({
     <select
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+      className="w-full border border-linha bg-papel-alto px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
     >
       <option value="" disabled>
         {placeholder}

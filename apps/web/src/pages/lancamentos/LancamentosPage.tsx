@@ -67,21 +67,21 @@ export function LancamentosPage() {
   if (mes === null) return null;
 
   return (
-    <div className="space-y-4 pb-20">
-      <div className="sticky top-0 z-10 -mx-4 bg-slate-50 px-4 pb-2 pt-1 sm:-mx-6 sm:px-6">
+    <div className="space-y-5 pb-20">
+      <div className="sticky top-0 z-10 -mx-4 bg-papel px-4 pb-3 pt-1 sm:-mx-8 sm:px-8">
         <SeletorMes mes={mesAtivo} onChange={setMes} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <p className="text-xs text-slate-500">{contaId ? "Saldo acumulado" : "Total do mês"}</p>
-          <p className={clsx("text-lg font-semibold", totalCard < 0 ? "text-despesa" : "text-receita")}>
+      <div className="grid grid-cols-2 border border-linha">
+        <div className="border-r border-linha p-4">
+          <p className="text-[12px] text-tinta-suave">{contaId ? "Saldo acumulado" : "Total do mês"}</p>
+          <p className={clsx("cifra mt-1 text-xl", totalCard < 0 ? "text-despesa" : "text-receita")}>
             {formatCentavosBRL(totalCard)}
           </p>
         </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <p className="text-xs text-slate-500">{contaId ? "Saldo da conta" : "Saldo em contas"}</p>
-          <p className="text-lg font-semibold text-slate-900">
+        <div className="p-4">
+          <p className="text-[12px] text-tinta-suave">{contaId ? "Saldo da conta" : "Saldo em contas"}</p>
+          <p className="cifra mt-1 text-xl text-tinta">
             {contaId
               ? saldoDaConta !== undefined
                 ? formatCentavosBRL(saldoDaConta)
@@ -98,12 +98,12 @@ export function LancamentosPage() {
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar lançamentos…"
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="flex-1 border border-linha bg-papel-alto px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
         />
         <select
           value={contaId ?? ""}
           onChange={(e) => setContaId(e.target.value || null)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="border border-linha bg-papel-alto px-3 py-2 text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
         >
           <option value="">Todas as contas</option>
           {contas.map((c) => (
@@ -115,29 +115,29 @@ export function LancamentosPage() {
       </div>
 
       {dias.length === 0 && (
-        <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">
+        <div className="border border-dashed border-linha p-10 text-center text-[13px] text-tinta-suave">
           Nenhum lançamento neste mês.
         </div>
       )}
 
       {dias.map(({ dia, itens }) => (
         <div key={dia}>
-          <div className="mb-1 flex items-center justify-between px-1 text-xs font-medium text-slate-500">
-            <span>{formatarDiaCabecalho(dia)}</span>
-            <span className={totalPeriodo(itens) < 0 ? "text-despesa" : "text-receita"}>
+          <div className="mb-1 flex items-center justify-between px-1 text-[12px] text-tinta-suave">
+            <span className="cifra">{formatarDiaCabecalho(dia)}</span>
+            <span className={clsx("cifra", totalPeriodo(itens) < 0 ? "text-despesa" : "text-receita")}>
               {formatCentavosBRL(totalPeriodo(itens))}
             </span>
           </div>
-          <div className="divide-y divide-slate-100 rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
+          <div className="divide-y divide-linha border border-linha bg-papel-alto">
             {itens.map((l) => (
               <button
                 key={l.id}
                 onClick={() => setEditando(l)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50"
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-ledger-50/40"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-900">{l.descricao}</p>
-                  <p className="truncate text-xs text-slate-500">
+                  <p className="truncate font-serif text-[15px] text-tinta">{l.descricao}</p>
+                  <p className="truncate text-[12px] text-tinta-suave">
                     {l.conta?.nome ?? l.cartao?.nome ?? "—"} ·{" "}
                     <span className={!l.categoria && (l.tipo === "RECEITA" || l.tipo === "DESPESA") ? "text-despesa" : undefined}>
                       {l.categoria?.nome ?? (l.tipo === "RECEITA" || l.tipo === "DESPESA" ? "Sem categoria" : "—")}
@@ -146,7 +146,7 @@ export function LancamentosPage() {
                 </div>
                 <span
                   className={clsx(
-                    "whitespace-nowrap text-sm font-semibold",
+                    "cifra whitespace-nowrap text-[14px]",
                     valorExibido(l) < 0 ? "text-despesa" : "text-receita",
                   )}
                 >
@@ -161,13 +161,13 @@ export function LancamentosPage() {
       <div className="fixed bottom-20 right-4 flex flex-col gap-2 sm:bottom-6">
         <button
           onClick={() => setModalTransferencia(true)}
-          className="rounded-full bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-lg ring-1 ring-slate-200 hover:bg-slate-50"
+          className="border border-linha bg-papel-alto px-4 py-3 text-[13px] text-tinta hover:bg-ledger-50"
         >
           ⇄ Transferência
         </button>
         <button
           onClick={() => setModalNovo(true)}
-          className="rounded-full bg-brand-600 px-5 py-3 text-sm font-medium text-white shadow-lg hover:bg-brand-700"
+          className="bg-ledger-500 px-5 py-3 text-[13px] font-medium text-papel-alto hover:bg-ledger-600"
         >
           + Novo lançamento
         </button>

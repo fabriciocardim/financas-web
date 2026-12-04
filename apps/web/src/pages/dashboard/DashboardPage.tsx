@@ -15,15 +15,15 @@ export function DashboardPage() {
   );
 
   return (
-    <div className="space-y-4 pb-10">
-      <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
+    <div className="space-y-5 pb-10">
+      <div className="flex gap-4 border-b border-linha">
         {(["MES", "ANO"] as const).map((m) => (
           <button
             key={m}
             onClick={() => setModo(m)}
             className={clsx(
-              "flex-1 rounded-md py-2 text-sm font-medium transition",
-              modo === m ? "bg-white shadow-sm text-slate-900" : "text-slate-500",
+              "border-b-2 px-1 py-2 text-[13px] font-medium transition-colors",
+              modo === m ? "border-ledger-500 text-ledger-700" : "border-transparent text-tinta-suave hover:text-tinta",
             )}
           >
             {m === "MES" ? "Mês" : "Ano"}

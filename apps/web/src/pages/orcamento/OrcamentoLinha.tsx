@@ -52,39 +52,55 @@ export function OrcamentoLinha({
     await commit(media);
   }
 
+  const mostrarBarra = aba > 0 && valorAtual > 0 && realizado !== undefined;
+  const proporcao = mostrarBarra ? Math.min(1, realizado! / valorAtual) : 0;
+  const estourou = mostrarBarra && realizado! > valorAtual;
+
   return (
-    <div className="flex items-center gap-3 px-4 py-2.5">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm text-slate-800">{categoria.nome}</p>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          {ajustado && <span className="font-medium text-amber-600">Ajustado</span>}
-          {ajustado && (
-            <button onClick={restaurarPadrao} className="text-brand-600 hover:underline">
-              Restaurar padrão
-            </button>
-          )}
-          {aba > 0 && realizado !== undefined && realizado > 0 && (
-            <span className="text-slate-400">Realizado {formatCentavosBRL(realizado)}</span>
-          )}
-          {media != null && media !== valorLocal && (
-            <button onClick={usarMedia} className="text-slate-500 hover:text-brand-600">
-              Média: {formatCentavosBRL(media)} · Usar
-            </button>
-          )}
+    <div className="px-4 py-2.5">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-serif text-[14px] text-tinta">{categoria.nome}</p>
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            {ajustado && <span className="font-medium text-selo">Ajustado</span>}
+            {ajustado && (
+              <button onClick={restaurarPadrao} className="text-ledger-600 hover:underline">
+                Restaurar padrão
+              </button>
+            )}
+            {aba > 0 && realizado !== undefined && realizado > 0 && (
+              <span className={clsx("cifra", estourou ? "text-despesa" : "text-tinta-suave")}>
+                Realizado {formatCentavosBRL(realizado)}
+              </span>
+            )}
+            {media != null && media !== valorLocal && (
+              <button onClick={usarMedia} className="text-tinta-suave hover:text-ledger-600">
+                Média: {formatCentavosBRL(media)} · Usar
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="flex w-32 items-center gap-1">
+          <CampoValor
+            key={`${categoria.id}-${aba}`}
+            valorCentavos={valorAtual}
+            onChange={setValorLocal}
+            onCommit={commit}
+            className="cifra w-full border border-linha bg-papel px-2 py-1.5 text-right text-[13px] text-tinta focus:border-ledger-500 focus:outline-none"
+          />
+          <span className={clsx("w-4 text-[12px] transition-opacity", salvo ? "opacity-100 text-receita" : "opacity-0")}>
+            ✓
+          </span>
         </div>
       </div>
-      <div className="flex w-32 items-center gap-1">
-        <CampoValor
-          key={`${categoria.id}-${aba}`}
-          valorCentavos={valorAtual}
-          onChange={setValorLocal}
-          onCommit={commit}
-          className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-right text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-        />
-        <span className={clsx("w-4 text-xs transition-opacity", salvo ? "opacity-100 text-receita" : "opacity-0")}>
-          ✓
-        </span>
-      </div>
+      {mostrarBarra && (
+        <div className="mt-1.5 h-[3px] w-full bg-linha">
+          <div
+            className={clsx("h-full", estourou ? "bg-despesa" : "bg-ledger-500")}
+            style={{ width: `${proporcao * 100}%` }}
+          />
+        </div>
+      )}
     </div>
   );
 }

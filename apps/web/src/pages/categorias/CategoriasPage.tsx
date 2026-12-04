@@ -44,13 +44,13 @@ export function CategoriasPage() {
   return (
     <div className="space-y-4 pb-10">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-slate-900">Categorias</h1>
-        <button onClick={() => setEditando("novo")} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700">
+        <h1 className="font-serif text-xl italic text-tinta">Categorias</h1>
+        <button onClick={() => setEditando("novo")} className="bg-ledger-500 px-3 py-2 text-[13px] font-medium text-papel-alto hover:bg-ledger-600">
           + Nova categoria
         </button>
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-slate-600">
+      <label className="flex items-center gap-2 text-[13px] text-tinta-suave">
         <input type="checkbox" checked={mostrarArquivadas} onChange={(e) => setMostrarArquivadas(e.target.checked)} />
         Mostrar arquivadas
       </label>
@@ -58,23 +58,23 @@ export function CategoriasPage() {
       {grupos.map((grupo) => {
         const categoriasDoGrupo = categoriasPorGrupo.get(grupo.id) ?? [];
         return (
-          <div key={grupo.id} className="rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
-            <div className="border-b border-slate-100 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <div key={grupo.id} className="border border-linha bg-papel-alto">
+            <div className="border-b border-linha px-4 py-2 text-[12px] text-tinta-suave">
               {grupo.nome}
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-linha">
               {categoriasDoGrupo.map((categoria) => (
                 <div key={categoria.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                   <button onClick={() => setEditando(categoria)} className="min-w-0 flex-1 text-left">
-                    <p className="truncate text-sm text-slate-800">
-                      {categoria.nome} {categoria.arquivada && <span className="text-xs text-slate-400">(arquivada)</span>}
+                    <p className="truncate font-serif text-[14px] text-tinta">
+                      {categoria.nome} {categoria.arquivada && <span className="text-[11px] text-tinta-suave">(arquivada)</span>}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-[11px] text-tinta-suave">
                       {categoria.natureza} · {categoria.recorrencia}
                     </p>
                   </button>
                   <div className="flex gap-2 text-xs">
-                    <button onClick={() => arquivar(categoria)} className="text-brand-600 hover:underline">
+                    <button onClick={() => arquivar(categoria)} className="text-ledger-600 hover:underline">
                       {categoria.arquivada ? "Desarquivar" : "Arquivar"}
                     </button>
                     <button onClick={() => excluir(categoria)} className="text-despesa hover:underline">
@@ -84,7 +84,7 @@ export function CategoriasPage() {
                 </div>
               ))}
               {categoriasDoGrupo.length === 0 && (
-                <p className="px-4 py-3 text-sm text-slate-400">Nenhuma categoria neste grupo.</p>
+                <p className="px-4 py-3 text-[13px] text-tinta-suave">Nenhuma categoria neste grupo.</p>
               )}
             </div>
           </div>
