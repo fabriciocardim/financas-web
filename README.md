@@ -23,13 +23,17 @@ Implementado:
 - Dashboard: alternador Mês/Ano, saldo do mês/acumulado/em contas, blocos Receitas/Despesas com
   detalhamento por categoria (com drill-down dos lançamentos), por membro e por conta; dashboard anual por
   grupo/categoria.
+- Faturas de cartão: competência de lançamento de cartão calculada por fechamento/vencimento (RN-03), tela
+  de fatura por cartão/mês com resumo (total, status ABERTA/FECHADA/PAGA, datas de fechamento e vencimento),
+  lista de compras da fatura, "nova compra" e "pagar fatura" (gera lançamento `PAGAMENTO_FATURA`, com
+  proteção contra pagamento em duplicidade).
 
 Fora desta primeira versão (planejado para fases seguintes, ver `/tmp` do levantamento de domínio ou pedir
-que seja retomado): importação de extrato/fatura (parsers de banco), faturas de cartão, patrimônio e
-avaliação de ativos, dívidas (Price/SAC), fechamento de mês com conciliação (CK-01), alertas de padrão
-(CK-02), sugestões de orçamento (CK-03), sugestão automática de categoria ao digitar (RN-10), "dividir
-lançamento em várias categorias" e "recategorizar em lote" (nunca existiram de fato no app original, apesar
-de descritos na PRD).
+que seja retomado): importação de extrato/fatura em PDF (parsers de banco), estorno de lançamento de
+cartão, patrimônio e avaliação de ativos, dívidas (Price/SAC), fechamento de mês com conciliação (CK-01),
+alertas de padrão (CK-02), sugestões de orçamento (CK-03), sugestão automática de categoria ao digitar
+(RN-10), "dividir lançamento em várias categorias" e "recategorizar em lote" (nunca existiram de fato no
+app original, apesar de descritos na PRD).
 
 ## Stack
 

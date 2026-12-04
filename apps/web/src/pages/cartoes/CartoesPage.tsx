@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCartoes } from "@/hooks/useCadastros";
 import { cartoesApi } from "@/api/cadastros";
@@ -47,9 +48,14 @@ export function CartoesPage() {
               {cartao.limiteCentavos != null && (
                 <p className="text-sm font-semibold text-slate-900">{formatCentavosBRL(cartao.limiteCentavos)}</p>
               )}
-              <button onClick={() => alternarAtivo(cartao)} className="text-xs text-brand-600 hover:underline">
-                {cartao.ativo ? "Arquivar" : "Reativar"}
-              </button>
+              <div className="flex items-center justify-end gap-2">
+                <Link to={`/cartoes/${cartao.id}/fatura`} className="text-xs text-brand-600 hover:underline">
+                  Ver fatura
+                </Link>
+                <button onClick={() => alternarAtivo(cartao)} className="text-xs text-brand-600 hover:underline">
+                  {cartao.ativo ? "Arquivar" : "Reativar"}
+                </button>
+              </div>
             </div>
           </div>
         ))}

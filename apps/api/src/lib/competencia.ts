@@ -29,6 +29,19 @@ function doVencimento(mesDoFechamento: string, diaFechamento: number, diaVencime
   return diaVencimento <= diaFechamento ? avancar(mesDoFechamento, 1) : mesDoFechamento;
 }
 
+/** Fechamento e vencimento ("AAAA-MM-DD") da fatura cuja competência (mês do vencimento, RN-03) é [competencia]. */
+export function datasDaFatura(
+  competencia: string,
+  diaFechamento: number,
+  diaVencimento: number,
+): { fechamento: string; vencimento: string } {
+  const mesDoFechamento = diaVencimento <= diaFechamento ? avancar(competencia, -1) : competencia;
+  return {
+    fechamento: `${mesDoFechamento}-${String(diaFechamento).padStart(2, "0")}`,
+    vencimento: `${competencia}-${String(diaVencimento).padStart(2, "0")}`,
+  };
+}
+
 const MESES_PT = [
   "Janeiro",
   "Fevereiro",

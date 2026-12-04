@@ -5,7 +5,7 @@ import { prisma } from "../prisma.js";
 import { requireAuth } from "../lib/auth.js";
 import { TIPO_LANCAMENTO } from "../lib/enums.js";
 import { sinalCorreto, validarInvariantes } from "../lib/lancamento-rules.js";
-import { avancar, deConta, mesAtualIso } from "../lib/competencia.js";
+import { avancar, deCartao, deConta, mesAtualIso } from "../lib/competencia.js";
 import { splitEvenly } from "../lib/money.js";
 
 export const lancamentosRouter = Router();
@@ -103,7 +103,15 @@ lancamentosRouter.post("/", async (req, res) => {
 
   const membroId = input.membroId ?? (await membroPadrao(input.contaId, input.cartaoId));
   const dataIso = input.data.toISOString().slice(0, 10);
-  const competenciaBase = deConta(dataIso);
+
+  // RN-03: lançamento de cartão usa a competência da fatura (mês do vencimento), não o mês da data.
+  let competenciaBase: string;
+  if (input.cartaoId) {
+    const cartao = await prisma.cartao.findUniqueOrThrow({ where: { id: input.cartaoId } });
+    competenciaBase = deCartao(dataIso, cartao.diaFechamento, cartao.diaVencimento);
+  } else {
+    competenciaBase = deConta(dataIso);
+  }
 
   if (input.cartaoId && input.numeroParcelas > 1) {
     const n = input.numeroParcelas;
@@ -188,7 +196,16 @@ lancamentosRouter.put("/:id", async (req, res) => {
       ? sinalCorreto(input.valorCentavos, existente.tipo as any, existente.estornoDeId)
       : undefined;
 
-  const competencia = input.data ? deConta(input.data.toISOString().slice(0, 10)) : undefined;
+  let competencia: string | undefined;
+  if (input.data) {
+    const dataIso = input.data.toISOString().slice(0, 10);
+    if (existente.cartaoId) {
+      const cartao = await prisma.cartao.findUniqueOrThrow({ where: { id: existente.cartaoId } });
+      competencia = deCartao(dataIso, cartao.diaFechamento, cartao.diaVencimento);
+    } else {
+      competencia = deConta(dataIso);
+    }
+  }
 
   const lancamento = await prisma.lancamento.update({
     where: { id: req.params.id },

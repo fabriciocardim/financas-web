@@ -10,6 +10,7 @@ import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import { OrcamentoPage } from "@/pages/orcamento/OrcamentoPage";
 import { ContasPage } from "@/pages/contas/ContasPage";
 import { CartoesPage } from "@/pages/cartoes/CartoesPage";
+import { CartaoFaturaPage } from "@/pages/cartoes/CartaoFaturaPage";
 import { CategoriasPage } from "@/pages/categorias/CategoriasPage";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="orcamento" element={<OrcamentoPage />} />
             <Route path="contas" element={<ContasPage />} />
             <Route path="cartoes" element={<CartoesPage />} />
+            <Route path="cartoes/:id/fatura" element={<CartaoFaturaPage />} />
             <Route path="categorias" element={<CategoriasPage />} />
           </Route>
         </Routes>

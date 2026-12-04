@@ -86,6 +86,17 @@ export interface Lancamento {
   updatedAt: string;
 }
 
+export type StatusFatura = "ABERTA" | "FECHADA" | "PAGA";
+
+export interface ResumoFatura {
+  cartaoId: string;
+  competencia: string;
+  fechamento: string;
+  vencimento: string;
+  totalCentavos: number;
+  status: StatusFatura;
+}
+
 export interface OrcamentoItem {
   id: string;
   ano: number;

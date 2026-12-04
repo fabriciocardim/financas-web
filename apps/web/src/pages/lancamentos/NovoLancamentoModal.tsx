@@ -8,7 +8,15 @@ import { useGrupos, useContas, useCartoes } from "@/hooks/useCadastros";
 import { lancamentosApi } from "@/api/lancamentos";
 import { useToast } from "@/context/ToastContext";
 
-export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void; mesAtual: string }) {
+export function NovoLancamentoModal({
+  onClose,
+  mesAtual,
+  cartaoIdInicial,
+}: {
+  onClose: () => void;
+  mesAtual: string;
+  cartaoIdInicial?: string;
+}) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const { data: grupos = [] } = useGrupos();
@@ -20,14 +28,15 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
   const [tipo, setTipo] = useState<"DESPESA" | "RECEITA">("DESPESA");
   const [descricao, setDescricao] = useState("");
   const [categoriaId, setCategoriaId] = useState<string | null>(null);
-  const [usaCartao, setUsaCartao] = useState(false);
+  const [usaCartao, setUsaCartao] = useState(Boolean(cartaoIdInicial));
   const [contaId, setContaId] = useState<string | null>(null);
-  const [cartaoId, setCartaoId] = useState<string | null>(null);
+  const [cartaoId, setCartaoId] = useState<string | null>(cartaoIdInicial ?? null);
   const [numeroParcelas, setNumeroParcelas] = useState("1");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
+    if (cartaoIdInicial) return;
     lancamentosApi.ultimo().then((ultimo) => {
       if (!ultimo) return;
       if (ultimo.cartaoId) {
@@ -38,7 +47,7 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
         setContaId(ultimo.contaId);
       }
     });
-  }, []);
+  }, [cartaoIdInicial]);
 
   useEffect(() => {
     if (!usaCartao && !contaId && contas.length > 0) setContaId(contas[0].id);
@@ -156,20 +165,22 @@ export function NovoLancamentoModal({ onClose, mesAtual }: { onClose: () => void
 
       <div>
         <label className="mb-1 block text-xs font-medium text-slate-500">Conta ou cartão</label>
-        <div className="mb-2 flex gap-1 rounded-lg bg-slate-100 p-1">
-          <button
-            onClick={() => setUsaCartao(false)}
-            className={clsx("flex-1 rounded-md py-1.5 text-xs font-medium", !usaCartao ? "bg-white shadow-sm" : "text-slate-500")}
-          >
-            Conta
-          </button>
-          <button
-            onClick={() => setUsaCartao(true)}
-            className={clsx("flex-1 rounded-md py-1.5 text-xs font-medium", usaCartao ? "bg-white shadow-sm" : "text-slate-500")}
-          >
-            Cartão
-          </button>
-        </div>
+        {!cartaoIdInicial && (
+          <div className="mb-2 flex gap-1 rounded-lg bg-slate-100 p-1">
+            <button
+              onClick={() => setUsaCartao(false)}
+              className={clsx("flex-1 rounded-md py-1.5 text-xs font-medium", !usaCartao ? "bg-white shadow-sm" : "text-slate-500")}
+            >
+              Conta
+            </button>
+            <button
+              onClick={() => setUsaCartao(true)}
+              className={clsx("flex-1 rounded-md py-1.5 text-xs font-medium", usaCartao ? "bg-white shadow-sm" : "text-slate-500")}
+            >
+              Cartão
+            </button>
+          </div>
+        )}
         {!usaCartao ? (
           <select
             value={contaId ?? ""}
