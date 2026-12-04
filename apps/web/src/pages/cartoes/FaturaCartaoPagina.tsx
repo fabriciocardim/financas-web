@@ -23,12 +23,14 @@ export function FaturaCartaoPagina({
   onNovaCompra,
   onPagarFatura,
   onCompraClick,
+  onEditarCartao,
 }: {
   cartao: Cartao;
   competencia: string;
   onNovaCompra: () => void;
   onPagarFatura: (resumo: ResumoFatura) => void;
   onCompraClick: (lancamento: Lancamento) => void;
+  onEditarCartao: () => void;
 }) {
   const { data } = useQuery({
     queryKey: ["faturas", cartao.id, competencia],
@@ -41,15 +43,20 @@ export function FaturaCartaoPagina({
   return (
     <>
       <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100 sm:sticky sm:top-16">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-medium text-slate-900">
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-sm font-medium text-slate-900">
             {cartao.nome} •••• {cartao.final4}
           </p>
-          {resumo && (
-            <span className={clsx("rounded-full px-2 py-0.5 text-xs font-medium", STATUS_CLASSES[resumo.status])}>
-              {STATUS_LABEL[resumo.status]}
-            </span>
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            <button onClick={onEditarCartao} className="text-xs font-medium text-brand-600 hover:underline">
+              Editar
+            </button>
+            {resumo && (
+              <span className={clsx("rounded-full px-2 py-0.5 text-xs font-medium", STATUS_CLASSES[resumo.status])}>
+                {STATUS_LABEL[resumo.status]}
+              </span>
+            )}
+          </div>
         </div>
         <p className="mt-1 text-xs text-slate-500">Total da fatura</p>
         <p className="text-2xl font-semibold text-slate-900">{resumo ? formatCentavosBRL(resumo.totalCentavos) : "—"}</p>

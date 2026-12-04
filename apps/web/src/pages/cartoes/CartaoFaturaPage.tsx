@@ -11,6 +11,7 @@ import { NovoLancamentoModal } from "../lancamentos/NovoLancamentoModal";
 import { EditarLancamentoModal } from "../lancamentos/EditarLancamentoModal";
 import { PagarFaturaModal } from "./PagarFaturaModal";
 import { FaturaCartaoPagina } from "./FaturaCartaoPagina";
+import { CartaoFormModal } from "./CartaoFormModal";
 import type { Cartao, Lancamento, ResumoFatura } from "@/types";
 
 export function CartaoFaturaPage() {
@@ -26,6 +27,7 @@ export function CartaoFaturaPage() {
   const [modalNovoCartao, setModalNovoCartao] = useState<Cartao | null>(null);
   const [modalPagar, setModalPagar] = useState<{ cartao: Cartao; resumo: ResumoFatura } | null>(null);
   const [editando, setEditando] = useState<Lancamento | null>(null);
+  const [modalCartao, setModalCartao] = useState<Cartao | "novo" | null>(null);
   const [posicionado, setPosicionado] = useState(false);
 
   const indiceInicial = useMemo(() => {
@@ -84,17 +86,31 @@ export function CartaoFaturaPage() {
 
   if (cartoes.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">
-        Cadastre um cartão para ver faturas.
+      <div className="space-y-3 rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400">
+        <p>Cadastre um cartão para ver faturas.</p>
+        <button
+          onClick={() => setModalCartao("novo")}
+          className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        >
+          + Novo cartão
+        </button>
+        {modalCartao && (
+          <CartaoFormModal cartao={modalCartao === "novo" ? null : modalCartao} onClose={() => setModalCartao(null)} />
+        )}
       </div>
     );
   }
 
   return (
     <div className="space-y-1 pb-10">
-      <h1 className="hidden text-lg font-semibold text-slate-900 sm:block">Faturas de cartão</h1>
+      <div className="hidden items-center justify-between sm:flex">
+        <h1 className="text-lg font-semibold text-slate-900">Faturas de cartão</h1>
+        <button onClick={() => setModalCartao("novo")} className="text-sm font-medium text-brand-600 hover:underline">
+          + Novo cartão
+        </button>
+      </div>
 
-      <div className="scrollbar-hide -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6">
+      <div className="scrollbar-hide -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6">
         {cartoes.map((c, i) => (
           <button
             key={c.id}
@@ -107,6 +123,12 @@ export function CartaoFaturaPage() {
             {c.nome} •••• {c.final4}
           </button>
         ))}
+        <button
+          onClick={() => setModalCartao("novo")}
+          className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-brand-600 ring-1 ring-slate-200 sm:hidden"
+        >
+          + Novo
+        </button>
       </div>
 
       <div className="sticky top-0 z-10 -mx-4 bg-slate-50 px-4 pb-3 pt-1 sm:-mx-6 sm:px-6">
@@ -129,6 +151,7 @@ export function CartaoFaturaPage() {
               onNovaCompra={() => setModalNovoCartao(cartao)}
               onPagarFatura={(resumo) => setModalPagar({ cartao, resumo })}
               onCompraClick={setEditando}
+              onEditarCartao={() => setModalCartao(cartao)}
             />
           </div>
         ))}
@@ -177,6 +200,15 @@ export function CartaoFaturaPage() {
             invalidar();
           }}
           onExcluido={desfazerExclusao}
+        />
+      )}
+      {modalCartao && (
+        <CartaoFormModal
+          cartao={modalCartao === "novo" ? null : modalCartao}
+          onClose={() => {
+            setModalCartao(null);
+            invalidar();
+          }}
         />
       )}
     </div>
