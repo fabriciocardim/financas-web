@@ -86,10 +86,14 @@ async function main() {
     Object.fromEntries(Object.entries(dump).map(([k, v]) => [k, v.length])),
   );
 
-  console.log("Limpando dados atuais (lançamentos, orçamento, cadastros, usuários)...");
+  console.log("Limpando dados atuais (lançamentos, orçamento, patrimônio, cadastros, usuários)...");
   await prisma.lancamento.deleteMany();
   await prisma.orcamentoItem.deleteMany();
+  await prisma.contaConferida.deleteMany();
+  await prisma.saldoMensalConfirmado.deleteMany();
+  await prisma.avaliacaoAtivo.deleteMany();
   await prisma.cartao.deleteMany();
+  await prisma.ativo.deleteMany();
   await prisma.conta.deleteMany();
   await prisma.categoria.deleteMany();
   await prisma.grupo.deleteMany();
@@ -161,6 +165,56 @@ async function main() {
         contaPagamentoId: s(r.conta_pagamento_id),
         limiteCentavos: n(r.limite_cents),
         ativo: bool(r.ativo),
+      },
+    });
+  }
+
+  console.log("Importando bens (ativos)...");
+  for (const r of dump.ativo ?? []) {
+    await prisma.ativo.create({
+      data: {
+        id: s(r.id),
+        tipo: s(r.tipo),
+        nome: s(r.nome),
+        titularId: s(r.titular_id),
+        valorAquisicaoCentavos: n(r.valor_aquisicao_cents),
+        dataAquisicao: dataIso(r.data_aquisicao),
+        arquivado: bool(r.arquivado),
+      },
+    });
+  }
+
+  console.log("Importando avaliações de ativos...");
+  for (const r of dump.avaliacao_ativo ?? []) {
+    await prisma.avaliacaoAtivo.create({
+      data: {
+        id: s(r.id),
+        ativoId: s(r.ativo_id),
+        competencia: s(r.competencia),
+        valorCentavos: n(r.valor_cents),
+      },
+    });
+  }
+
+  console.log("Importando saldos mensais confirmados (conciliação)...");
+  for (const r of dump.saldo_mensal_confirmado ?? []) {
+    await prisma.saldoMensalConfirmado.create({
+      data: {
+        id: s(r.id),
+        contaId: s(r.conta_id),
+        competencia: s(r.competencia),
+        saldoCentavos: n(r.saldo_cents),
+      },
+    });
+  }
+
+  console.log("Importando contas conferidas...");
+  for (const r of dump.conta_conferida ?? []) {
+    await prisma.contaConferida.create({
+      data: {
+        id: s(r.id),
+        contaId: s(r.conta_id),
+        competencia: s(r.competencia),
       },
     });
   }
