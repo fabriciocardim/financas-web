@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
@@ -121,6 +122,7 @@ export function HomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { data: painel } = useQuery({ queryKey: ["painel-inicio"], queryFn: painelInicioApi.obter });
+  const [checklistAberto, setChecklistAberto] = useState(true);
 
   function irPara(destino: DestinoChecklist) {
     if (destino.tipo === "FATURAS") navigate(`/cartoes/fatura/${destino.cartaoId}?competencia=${destino.competencia}`);
@@ -163,23 +165,31 @@ export function HomePage() {
         <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
           {painel.checklist.total > 0 && (
             <>
-              <p className="px-5 pt-4 text-sm font-semibold text-slate-900">
-                {painel.checklist.feitas === painel.checklist.total
-                  ? `Fechamento de ${nomeDoMes(painel.mesReferencia)} concluído`
-                  : `Fechamento de ${nomeDoMes(painel.mesReferencia)}: ${painel.checklist.feitas} de ${painel.checklist.total}`}
-              </p>
-              <div className="divide-y divide-slate-100 pb-1 pt-1">
-                {painel.checklist.itens.map((item, i) => (
-                  <button
-                    key={i}
-                    onClick={() => irPara(item.destino)}
-                    className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-slate-50"
-                  >
-                    <span className={clsx("text-base", item.feito ? "text-brand-600" : "text-slate-300")}>{item.feito ? "●" : "○"}</span>
-                    <span className={clsx("text-sm", item.feito ? "text-slate-500" : "text-slate-900")}>{item.rotulo}</span>
-                  </button>
-                ))}
-              </div>
+              <button
+                onClick={() => setChecklistAberto((v) => !v)}
+                className="flex w-full items-center justify-between px-5 py-4 text-left"
+              >
+                <span className="text-sm font-semibold text-slate-900">
+                  {painel.checklist.feitas === painel.checklist.total
+                    ? `Fechamento de ${nomeDoMes(painel.mesReferencia)} concluído`
+                    : `Fechamento de ${nomeDoMes(painel.mesReferencia)}: ${painel.checklist.feitas} de ${painel.checklist.total}`}
+                </span>
+                <span className={clsx("text-slate-400 transition-transform", checklistAberto && "rotate-180")}>⌄</span>
+              </button>
+              {checklistAberto && (
+                <div className="divide-y divide-slate-100 border-t border-slate-100 pb-1">
+                  {painel.checklist.itens.map((item, i) => (
+                    <button
+                      key={i}
+                      onClick={() => irPara(item.destino)}
+                      className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-slate-50"
+                    >
+                      <span className={clsx("text-base", item.feito ? "text-brand-600" : "text-slate-300")}>{item.feito ? "●" : "○"}</span>
+                      <span className={clsx("text-sm", item.feito ? "text-slate-500" : "text-slate-900")}>{item.rotulo}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </>
           )}
           {painel.mostrarLembreteBackup && (
