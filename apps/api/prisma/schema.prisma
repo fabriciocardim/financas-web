@@ -86,16 +86,17 @@ model Grupo {
 }
 
 model Categoria {
-  id          String          @id @default(uuid())
-  nome        String
-  grupoId     String
-  grupo       Grupo           @relation(fields: [grupoId], references: [id])
-  natureza    String          @default("VARIAVEL") // NaturezaCategoria
-  recorrencia String          @default("NENHUMA") // RecorrenciaCategoria
-  diaEsperado Int?
-  arquivada   Boolean         @default(false)
-  lancamentos Lancamento[]
-  orcamentos  OrcamentoItem[]
+  id                  String               @id @default(uuid())
+  nome                String
+  grupoId             String
+  grupo               Grupo                @relation(fields: [grupoId], references: [id])
+  natureza            String               @default("VARIAVEL") // NaturezaCategoria
+  recorrencia         String               @default("NENHUMA") // RecorrenciaCategoria
+  diaEsperado         Int?
+  arquivada           Boolean              @default(false)
+  lancamentos         Lancamento[]
+  orcamentos          OrcamentoItem[]
+  regrasCategorizacao RegraCategorizacao[]
 
   @@unique([nome, grupoId])
 }
@@ -197,4 +198,60 @@ model ContaConferida {
   competencia String // "AAAA-MM"
 
   @@unique([contaId, competencia])
+}
+
+// Registro de um arquivo já importado (extrato ou fatura) — evita reimportar o mesmo arquivo
+// (RN-09) e permite "desfazer" (remove os lançamentos com importacaoId = este id).
+//
+// TipoImportacao: EXTRATO | FATURA
+// StatusImportacao: CONCLUIDA | CANCELADA
+// BancoLayout: BB | ITAU | NUBANK | SANTANDER | BRADESCO | INTER | CSV_GENERICO | XP
+model Importacao {
+  id            String   @id @default(uuid())
+  arquivoNome   String
+  hashArquivo   String
+  tipo          String // TipoImportacao
+  contaId       String?
+  cartaoId      String?
+  periodoInicio String // "AAAA-MM-DD"
+  periodoFim    String // "AAAA-MM-DD"
+  banco         String // BancoLayout
+  status        String // StatusImportacao
+  fechamento    String? // "AAAA-MM-DD", só fatura (039)
+  vencimento    String? // "AAAA-MM-DD", só fatura (039)
+  createdAt     DateTime @default(now())
+
+  @@index([hashArquivo])
+  @@index([contaId])
+  @@index([cartaoId])
+}
+
+// Mapeamento de colunas de um CSV de layout desconhecido, salvo por assinatura de cabeçalho para
+// não pedir de novo no próximo arquivo do mesmo layout (US4 da specs/007).
+//
+// FormatoDataCsv: DMY | YMD
+model MapeamentoCsv {
+  id                  String @id @default(uuid())
+  assinaturaCabecalho String @unique
+  indiceData          Int
+  indiceDescricao     Int
+  indiceValor         Int?
+  indiceDebito        Int?
+  indiceCredito       Int?
+  formatoData         String // FormatoDataCsv
+}
+
+// Regra de pré-categorização (RN-10a/RN-11) — padrão sempre interpretado como regex. Criada pelo
+// usuário ou aprendida automaticamente após 3 ocorrências da mesma descrição normalizada com a
+// mesma categoria.
+//
+// OrigemRegra: USUARIO | APRENDIDA
+model RegraCategorizacao {
+  id          String    @id @default(uuid())
+  padrao      String
+  categoriaId String
+  categoria   Categoria @relation(fields: [categoriaId], references: [id])
+  prioridade  Int       @default(0)
+  origem      String // OrigemRegra
+  acertos     Int       @default(0)
 }
