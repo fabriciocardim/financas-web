@@ -31,14 +31,21 @@ Implementado:
   calculado e conciliação automática (divergência vs. o saldo confirmado do mês anterior), "confirmar
   saldo" e "informar saldo real" (cria lançamento `AJUSTE` quando diverge do calculado), passivos (faturas
   de cartão em aberto, clicáveis para abrir a fatura) e patrimônio líquido.
+- Importação de extrato (PDF ou CSV) e fatura de cartão (PDF ou CSV): parsers de extrato para BB, Itaú,
+  Nubank, Santander, Bradesco e Inter, mais um parser CSV genérico com mapeamento de colunas memorizado por
+  layout; parsers de fatura para BB, Itaú e Nubank (PDF) e XP (CSV); PDF protegido por senha; dedup por
+  hash de linha e de arquivo (RN-09); sugestão automática de categoria por regra/histórico/dicionário com
+  aprendizado após 3 ocorrências (RN-10/RN-11); detecção de vínculo no extrato (transferência entre contas,
+  pagamento de fatura) com confirmação/escolha manual quando ambíguo; agrupamento de parcelas e vínculo de
+  estorno à compra original na fatura (R7/R8); avisos de competência e de valor legado migrado da planilha
+  na categoria "Cartão de crédito" (RN-16).
 
 Fora desta primeira versão (planejado para fases seguintes, ver `/tmp` do levantamento de domínio ou pedir
-que seja retomado): importação de extrato/fatura em PDF (parsers de banco), estorno de lançamento de
-cartão, fechamento de mês com conciliação (checklist CK-01, uma tela separada — a conciliação de saldo por
-conta em si já está implementada dentro de Patrimônio), alertas de padrão (CK-02), sugestões de orçamento
-(CK-03), sugestão automática de categoria ao digitar (RN-10), "dividir lançamento em várias categorias",
-"recategorizar em lote" e dívidas com amortização (Price/SAC) (nunca existiram de fato no app original,
-apesar de descritos na PRD).
+que seja retomado): estorno de lançamento de cartão fora do fluxo de importação de fatura, fechamento de
+mês com conciliação (checklist CK-01, uma tela separada — a conciliação de saldo por conta em si já está
+implementada dentro de Patrimônio), alertas de padrão (CK-02), sugestões de orçamento (CK-03), "dividir
+lançamento em várias categorias", "recategorizar em lote" e dívidas com amortização (Price/SAC) (nunca
+existiram de fato no app original, apesar de descritos na PRD).
 
 ## Stack
 
@@ -92,7 +99,7 @@ FSYNC_PASSWORD='senha-usada-ao-exportar-o-backup' npm run import:fsync -- /camin
 (mesmo efeito do "restaurar backup" no app original — substitui tudo). Para cada membro importado é
 criado um login `{prefixo-em-minúsculo}@financas.local`, com a senha `financas123` (ou o valor da
 variável `IMPORT_LOGIN_PASSWORD`, se definida); troque a senha depois de entrar. Dados fora do escopo do
-MVP (ativos, dívidas, importações de extrato, faturas manuais, conciliação) não são importados — só
+MVP (ativos, dívidas, histórico de importações de extrato/fatura, conciliação) não são importados — só
 cadastros, lançamentos e orçamento.
 
 ### Build de produção
@@ -108,13 +115,17 @@ apps/
   api/            API Express + Prisma
     prisma/       schema.prisma + migrations
     src/
-      routes/     um router por domínio (auth, contas, cartoes, categorias, lancamentos, orcamento, dashboard)
+      routes/     um router por domínio (auth, contas, cartoes, categorias, lancamentos, orcamento,
+                  dashboard, importacao-extrato, importacao-fatura)
       lib/        regras de negócio puras (money, competência, orçamento, dashboard) + auth
+        importacao/  parsers de extrato/fatura por banco, detecção de layout, dedup, parcelamento,
+                     detecção de vínculo — portados do Kotlin original
       seed.ts      grupos/categorias/membros/usuários iniciais
   web/            SPA React
     src/
       api/        clientes HTTP por domínio
-      pages/      uma pasta por tela (lancamentos, orcamento, dashboard, contas, cartoes, categorias)
+      pages/      uma pasta por tela (lancamentos, orcamento, dashboard, contas, cartoes, categorias,
+                  importacao)
       components/ componentes compartilhados (Modal, CampoValor com máscara, SeletorMes, ...)
       context/    autenticação e toast/undo
 ```
