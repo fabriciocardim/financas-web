@@ -8,7 +8,8 @@
  * vazias e ignoradas na restauração. Campos que só existem aqui (Categoria.diaEsperado,
  * Lancamento.descricaoOriginal) são incluídos como colunas extras no JSON — o importador do app
  * original as ignora (lê só as colunas que a própria tabela dele tem), mas o round-trip
- * web→web preserva o valor.
+ * web→web preserva o valor. `Cartao.limiteCentavos` nulo (sem limite configurado, permitido no
+ * web) é exportado como 0, pois `limite_cents` é NOT NULL no schema do app original.
  */
 import { randomUUID } from "node:crypto";
 import { prisma } from "../prisma.js";
@@ -116,7 +117,8 @@ export async function lerTudo(): Promise<Dump> {
       dia_fechamento: c.diaFechamento,
       dia_vencimento: c.diaVencimento,
       conta_pagamento_id: c.contaPagamentoId ?? "",
-      limite_cents: nOrNull(c.limiteCentavos),
+      // app original exige limite_cents NOT NULL; cartão sem limite configurado vira 0 (R12).
+      limite_cents: c.limiteCentavos ?? 0,
       ativo: boolInt(c.ativo),
     })),
     ativo: ativos.map((a) => ({
