@@ -255,3 +255,11 @@ model RegraCategorizacao {
   origem      String // OrigemRegra
   acertos     Int       @default(0)
 }
+
+// Chave/valor de controle interno (espelha app_meta do app original) — hoje só guarda
+// "last_backup_at", a data do último backup exportado (specs/015-backup-restore).
+model AppMeta {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
