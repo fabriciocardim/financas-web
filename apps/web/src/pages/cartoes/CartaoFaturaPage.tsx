@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { SeletorMes } from "@/components/SeletorMes";
@@ -105,9 +105,14 @@ export function CartaoFaturaPage() {
     <div className="space-y-1 pb-10">
       <div className="hidden items-center justify-between sm:flex">
         <h1 className="text-lg font-semibold text-slate-900">Faturas de cartão</h1>
-        <button onClick={() => setModalCartao("novo")} className="text-sm font-medium text-brand-600 hover:underline">
-          + Novo cartão
-        </button>
+        <div className="flex items-center gap-4">
+          <Link to={`/importacao/fatura?cartaoId=${cartoes[paginaAtual]?.id ?? ""}`} className="text-sm font-medium text-brand-600 hover:underline">
+            Importar fatura
+          </Link>
+          <button onClick={() => setModalCartao("novo")} className="text-sm font-medium text-brand-600 hover:underline">
+            + Novo cartão
+          </button>
+        </div>
       </div>
 
       <div className="scrollbar-hide -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-2 pt-1 sm:-mx-6 sm:px-6">
