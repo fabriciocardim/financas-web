@@ -88,15 +88,41 @@ cartoesRouter.post("/:id/reativar", async (req, res) => {
 
 cartoesRouter.get("/:id/faturas/:competencia", async (req, res) => {
   const { id: cartaoId, competencia } = req.params;
-  const [resumo, lancamentos] = await Promise.all([
+  const [resumo, lancamentos, confirmacaoSemLancamento] = await Promise.all([
     resumoFatura(cartaoId, competencia),
     prisma.lancamento.findMany({
       where: { cartaoId, competencia, tipo: { in: ["DESPESA", "RECEITA"] } },
       include: { categoria: true, membro: true },
       orderBy: { data: "desc" },
     }),
+    prisma.cartaoSemLancamento.findUnique({
+      where: { cartaoId_competencia: { cartaoId, competencia } },
+    }),
   ]);
-  res.json({ resumo, lancamentos });
+  res.json({ resumo, lancamentos, semLancamento: confirmacaoSemLancamento != null });
+});
+
+cartoesRouter.post("/:id/faturas/:competencia/sem-lancamento", async (req, res) => {
+  const { id: cartaoId, competencia } = req.params;
+  const quantidade = await prisma.lancamento.count({
+    where: { cartaoId, competencia, tipo: { in: ["DESPESA", "RECEITA"] } },
+  });
+  if (quantidade > 0) {
+    res.status(409).json({ error: "Não é possível confirmar ausência quando existem lançamentos na fatura" });
+    return;
+  }
+  await prisma.cartaoSemLancamento.upsert({
+    where: { cartaoId_competencia: { cartaoId, competencia } },
+    create: { cartaoId, competencia },
+    update: {},
+  });
+  res.json({ ok: true, semLancamento: true });
+});
+
+cartoesRouter.delete("/:id/faturas/:competencia/sem-lancamento", async (req, res) => {
+  const { id: cartaoId, competencia } = req.params;
+  await prisma.cartaoSemLancamento.deleteMany({ where: { cartaoId, competencia } });
+  res.json({ ok: true, semLancamento: false });
 });
 
 const pagarFaturaSchema = z.object({

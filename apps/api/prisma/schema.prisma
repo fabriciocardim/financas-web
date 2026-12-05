@@ -73,8 +73,19 @@ model Cartao {
   limiteCentavos   Int?
   ativo            Boolean      @default(true)
   lancamentos      Lancamento[]
+  semLancamentos   CartaoSemLancamento[]
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
+}
+
+model CartaoSemLancamento {
+  id          String   @id @default(uuid())
+  cartaoId    String
+  cartao      Cartao   @relation(fields: [cartaoId], references: [id])
+  competencia String
+
+  @@unique([cartaoId, competencia])
+  @@index([competencia])
 }
 
 model Grupo {

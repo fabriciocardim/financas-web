@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import clsx from "clsx";
 import { faturasApi } from "@/api/faturas";
 import { formatCentavosBRL } from "@/lib/money";
@@ -32,6 +33,7 @@ export function FaturaCartaoPagina({
   onCompraClick: (lancamento: Lancamento) => void;
   onEditarCartao: () => void;
 }) {
+  const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ["faturas", cartao.id, competencia],
     queryFn: () => faturasApi.fatura(cartao.id, competencia),
@@ -39,6 +41,34 @@ export function FaturaCartaoPagina({
 
   const resumo = data?.resumo;
   const lancamentos = data?.lancamentos ?? [];
+  const semLancamento = data?.semLancamento ?? false;
+  const [confirmandoAusencia, setConfirmandoAusencia] = useState(false);
+
+  async function confirmarAusencia() {
+    setConfirmandoAusencia(true);
+    try {
+      await faturasApi.confirmarSemLancamento(cartao.id, competencia);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["faturas", cartao.id, competencia] }),
+        queryClient.invalidateQueries({ queryKey: ["painel-inicio"] }),
+      ]);
+    } finally {
+      setConfirmandoAusencia(false);
+    }
+  }
+
+  async function desfazerAusencia() {
+    setConfirmandoAusencia(true);
+    try {
+      await faturasApi.desfazerSemLancamento(cartao.id, competencia);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["faturas", cartao.id, competencia] }),
+        queryClient.invalidateQueries({ queryKey: ["painel-inicio"] }),
+      ]);
+    } finally {
+      setConfirmandoAusencia(false);
+    }
+  }
 
   return (
     <>
@@ -90,8 +120,32 @@ export function FaturaCartaoPagina({
         </div>
 
         {lancamentos.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-400">
-            Nenhuma compra nesta fatura.
+          <div className="rounded-xl border border-dashed border-slate-300 p-5 text-center">
+            {semLancamento ? (
+              <>
+                <p className="text-sm font-medium text-emerald-700">Nenhum lançamento neste mês confirmado</p>
+                <button
+                  type="button"
+                  onClick={desfazerAusencia}
+                  disabled={confirmandoAusencia}
+                  className="mt-2 text-xs font-medium text-slate-500 hover:text-slate-700 hover:underline disabled:opacity-50"
+                >
+                  Desfazer confirmação
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-slate-500">Nenhuma compra nesta fatura.</p>
+                <button
+                  type="button"
+                  onClick={confirmarAusencia}
+                  disabled={confirmandoAusencia}
+                  className="mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  {confirmandoAusencia ? "Confirmando..." : "Informar que não houve lançamentos"}
+                </button>
+              </>
+            )}
           </div>
         ) : (
           <div className="divide-y divide-slate-100 rounded-xl bg-white shadow-sm ring-1 ring-slate-100">

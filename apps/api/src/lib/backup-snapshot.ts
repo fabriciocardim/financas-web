@@ -30,6 +30,7 @@ export const TABELAS_BACKUP = [
   "avaliacao_ativo",
   "saldo_mensal_confirmado",
   "conta_conferida",
+  "cartao_sem_lancamento",
   "fatura_manual",
   "lancamento",
   "orcamento",
@@ -66,7 +67,7 @@ function soData(d: Date): string {
 }
 
 export async function lerTudo(): Promise<Dump> {
-  const [membros, grupos, contas, categorias, cartoes, ativos, avaliacoes, saldos, conferidas, lancamentos, orcamento, importacoes, mapeamentos, regras] =
+  const [membros, grupos, contas, categorias, cartoes, ativos, avaliacoes, saldos, conferidas, semLancamentos, lancamentos, orcamento, importacoes, mapeamentos, regras] =
     await Promise.all([
       prisma.membro.findMany(),
       prisma.grupo.findMany(),
@@ -77,6 +78,7 @@ export async function lerTudo(): Promise<Dump> {
       prisma.avaliacaoAtivo.findMany(),
       prisma.saldoMensalConfirmado.findMany(),
       prisma.contaConferida.findMany(),
+      prisma.cartaoSemLancamento.findMany(),
       prisma.lancamento.findMany(),
       prisma.orcamentoItem.findMany(),
       prisma.importacao.findMany(),
@@ -143,6 +145,11 @@ export async function lerTudo(): Promise<Dump> {
       saldo_cents: sm.saldoCentavos,
     })),
     conta_conferida: conferidas.map((cc) => ({ id: cc.id, conta_id: cc.contaId, competencia: cc.competencia })),
+    cartao_sem_lancamento: semLancamentos.map((cs) => ({
+      id: cs.id,
+      cartao_id: cs.cartaoId,
+      competencia: cs.competencia,
+    })),
     fatura_manual: [],
     lancamento: lancamentos.map((l) => ({
       id: l.id,
@@ -234,6 +241,7 @@ export async function substituirTudo(dump: Dump): Promise<Record<string, number>
     await tx.regraCategorizacao.deleteMany();
     await tx.contaConferida.deleteMany();
     await tx.saldoMensalConfirmado.deleteMany();
+    await tx.cartaoSemLancamento.deleteMany();
     await tx.avaliacaoAtivo.deleteMany();
     await tx.ativo.deleteMany();
     await tx.cartao.deleteMany();
@@ -318,6 +326,11 @@ export async function substituirTudo(dump: Dump): Promise<Record<string, number>
     }
     for (const r of dump.conta_conferida ?? []) {
       await tx.contaConferida.create({ data: { id: s(r.id), contaId: s(r.conta_id), competencia: s(r.competencia) } });
+    }
+    for (const r of dump.cartao_sem_lancamento ?? []) {
+      await tx.cartaoSemLancamento.create({
+        data: { id: s(r.id), cartaoId: s(r.cartao_id), competencia: s(r.competencia) },
+      });
     }
     for (const r of dump.regra_categorizacao ?? []) {
       await tx.regraCategorizacao.create({

@@ -248,8 +248,13 @@ async function cartoesPendentes(mesReferencia: string): Promise<CartaoPendente[]
   return Promise.all(
     cartoes.map(async (c) => {
       const competencia = doVencimento(mesReferencia, c.diaFechamento, c.diaVencimento);
-      const n = await prisma.lancamento.count({ where: { cartaoId: c.id, competencia } });
-      return { cartaoId: c.id, nome: c.nome, competencia, feito: n > 0 };
+      const [n, semLancamento] = await Promise.all([
+        prisma.lancamento.count({ where: { cartaoId: c.id, competencia, tipo: { in: ["DESPESA", "RECEITA"] } } }),
+        prisma.cartaoSemLancamento.findUnique({
+          where: { cartaoId_competencia: { cartaoId: c.id, competencia } },
+        }),
+      ]);
+      return { cartaoId: c.id, nome: c.nome, competencia, feito: n > 0 || semLancamento != null };
     }),
   );
 }
