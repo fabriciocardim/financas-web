@@ -13,6 +13,7 @@ import { orcamentoRouter } from "./routes/orcamento.js";
 import { dashboardRouter } from "./routes/dashboard.js";
 import { ativosRouter } from "./routes/ativos.js";
 import { patrimonioRouter } from "./routes/patrimonio.js";
+import { importacaoExtratoRouter } from "./routes/importacao-extrato.js";
 
 export function createApp() {
   const app = express();
@@ -36,6 +37,7 @@ export function createApp() {
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/ativos", ativosRouter);
   app.use("/api/patrimonio", patrimonioRouter);
+  app.use("/api/importacao/extrato", importacaoExtratoRouter);
 
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(err);
