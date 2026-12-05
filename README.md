@@ -39,6 +39,12 @@ Implementado:
   pagamento de fatura) com confirmação/escolha manual quando ambíguo; agrupamento de parcelas e vínculo de
   estorno à compra original na fatura (R7/R8); avisos de competência e de valor legado migrado da planilha
   na categoria "Cartão de crédito" (RN-16).
+- Backup e restauração: tela "Backup" gera e restaura um arquivo `.fsync` cifrado (Argon2id + AES-256-GCM,
+  mesmo formato e parâmetros do app original) com todos os dados — compatível nos dois sentidos com o
+  backup do app Android: um backup exportado pela web pode ser restaurado no app, e vice-versa. Ao
+  restaurar, logins existentes são preservados (mesma senha) para membros que já existiam; membros novos
+  (ex.: primeira importação de um backup do app) recebem um login padrão
+  `{prefixo-em-minúsculo}@financas.local` / `financas123`.
 
 Fora desta primeira versão (planejado para fases seguintes, ver `/tmp` do levantamento de domínio ou pedir
 que seja retomado): estorno de lançamento de cartão fora do fluxo de importação de fatura, fechamento de
@@ -84,11 +90,18 @@ npm run dev               # http://localhost:5173 (proxy para a API em /api)
 
 Abra `http://localhost:5173`, faça login com um dos usuários acima.
 
-### Importar dados reais do app original (.fsync)
+### Backup e restauração
 
-Se você tem um backup exportado da tela "Backup" do app Android original (arquivo `.fsync`), pode
-importar seus dados reais (membros, contas, cartões, categorias, lançamentos, orçamento) no lugar dos
-dados de exemplo do seed:
+Dentro do app, a tela "Backup" (link no menu lateral) permite exportar um arquivo `.fsync` cifrado com
+todos os dados (senha à sua escolha) e restaurar a partir de um arquivo `.fsync` — seja um backup gerado
+pela própria web, seja um backup exportado da tela "Backup" do app Android original: o formato é
+compatível nos dois sentidos. Restaurar substitui todos os dados atuais pelos do arquivo.
+
+### Importar dados reais do app original (.fsync) via linha de comando
+
+Alternativa à tela "Backup" acima, útil para a primeira carga de dados sem precisar logar antes: se você
+tem um backup exportado do app Android original (arquivo `.fsync`), pode importar seus dados reais
+(membros, contas, cartões, categorias, lançamentos, orçamento) no lugar dos dados de exemplo do seed:
 
 ```bash
 cd apps/api
@@ -116,16 +129,17 @@ apps/
     prisma/       schema.prisma + migrations
     src/
       routes/     um router por domínio (auth, contas, cartoes, categorias, lancamentos, orcamento,
-                  dashboard, importacao-extrato, importacao-fatura)
+                  dashboard, importacao-extrato, importacao-fatura, backup)
       lib/        regras de negócio puras (money, competência, orçamento, dashboard) + auth
         importacao/  parsers de extrato/fatura por banco, detecção de layout, dedup, parcelamento,
                      detecção de vínculo — portados do Kotlin original
+        backup-crypto.ts, backup-snapshot.ts  cifra/decifra e dump/restore do .fsync
       seed.ts      grupos/categorias/membros/usuários iniciais
   web/            SPA React
     src/
       api/        clientes HTTP por domínio
       pages/      uma pasta por tela (lancamentos, orcamento, dashboard, contas, cartoes, categorias,
-                  importacao)
+                  importacao, backup)
       components/ componentes compartilhados (Modal, CampoValor com máscara, SeletorMes, ...)
       context/    autenticação e toast/undo
 ```
