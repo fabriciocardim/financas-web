@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { useContas } from "@/hooks/useCadastros";
 import { contasApi } from "@/api/cadastros";
 import { formatCentavosBRL } from "@/lib/money";
@@ -22,9 +23,14 @@ export function ContasPage() {
     <div className="space-y-4 pb-10">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-slate-900">Contas</h1>
-        <button onClick={() => setEditando("novo")} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700">
-          + Nova conta
-        </button>
+        <div className="flex gap-2">
+          <Link to="/importacao/extrato" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            Importar extrato
+          </Link>
+          <button onClick={() => setEditando("novo")} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700">
+            + Nova conta
+          </button>
+        </div>
       </div>
 
       <label className="flex items-center gap-2 text-sm text-slate-600">
