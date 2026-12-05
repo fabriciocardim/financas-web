@@ -30,3 +30,9 @@ export type OrigemLancamento = (typeof ORIGEM_LANCAMENTO)[number];
 
 export const TIPO_ATIVO = ["IMOVEL", "VEICULO", "BEM_MOVEL", "OUTRO"] as const;
 export type TipoAtivo = (typeof TIPO_ATIVO)[number];
+
+export const ORIGEM_REGRA = ["USUARIO", "APRENDIDA"] as const;
+export type OrigemRegra = (typeof ORIGEM_REGRA)[number];
+
+export const CONFIANCA_SUGESTAO = ["ALTA", "MEDIA"] as const;
+export type ConfiancaSugestao = (typeof CONFIANCA_SUGESTAO)[number];
