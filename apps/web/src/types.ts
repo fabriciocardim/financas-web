@@ -181,3 +181,116 @@ export interface ResumoPatrimonio {
   passivos: (ResumoFatura & { cartaoNome: string })[];
   patrimonioLiquido: number;
 }
+
+// --- Importação de extrato/fatura (specs/007, specs/039) ---
+
+export type BancoLayout = "BB" | "ITAU" | "NUBANK" | "SANTANDER" | "BRADESCO" | "INTER" | "CSV_GENERICO" | "XP";
+export type FormatoDataCsv = "DMY" | "YMD";
+export type NaturezaLinhaFatura = "COMPRA" | "ENCARGO" | "CREDITO";
+
+export interface LinhaExtrato {
+  data: string;
+  descricaoOriginal: string;
+  valorCentavos: number;
+  ordemNoDia: number;
+}
+
+export interface LinhaFatura {
+  data: string;
+  descricaoOriginal: string;
+  valorCentavos: number;
+  natureza: NaturezaLinhaFatura;
+  parcelaNumero: number | null;
+  parcelaTotal: number | null;
+  categoriaImpressa: string | null;
+  ordemNoDia: number;
+}
+
+export interface LinhaIgnorada {
+  descricao: string;
+  valorCentavos: number | null;
+  motivo: "PAGAMENTO_ANTERIOR" | "SALDO_ANTERIOR" | "PARCELA_FUTURA" | "RESUMO";
+}
+
+export interface FaturaLida {
+  layout: BancoLayout;
+  fechamento: string;
+  vencimento: string;
+  totalImpressoCentavos: number | null;
+  finalCartao: string | null;
+  linhas: LinhaFatura[];
+  ignoradas: LinhaIgnorada[];
+}
+
+export interface ItemPreviewExtrato {
+  linha: LinhaExtrato;
+  hash: string;
+  jaImportada: boolean;
+  duplicataSimilar: { id: string; tipo: string } | null;
+  cartaoSugerido: { id: string; nome: string } | null;
+  competenciaSugerida: string | null;
+  contaSugerida: { id: string; nome: string } | null;
+  lancamentoParaSubstituir: { id: string } | null;
+  sugereTransferenciaPix: boolean;
+  sugereFaturaGenerica: boolean;
+  categoriaInicial: string | null;
+  incluida: boolean;
+  vinculoAceito: boolean;
+}
+
+export interface ItemConfirmacaoExtrato {
+  linha: LinhaExtrato;
+  hash: string;
+  jaImportada: boolean;
+  incluida: boolean;
+  categoriaId: string | null;
+  vinculoAceito: boolean;
+  cartaoSugeridoId: string | null;
+  competenciaSugerida: string | null;
+  contaSugeridaId: string | null;
+  lancamentoParaSubstituirId: string | null;
+  contaEscolhidaParaTransferenciaId: string | null;
+  cartaoEscolhidoParaFaturaId: string | null;
+}
+
+export type RespostaProcessamentoExtrato =
+  | { tipo: "senha_necessaria" }
+  | { tipo: "senha_incorreta" }
+  | { tipo: "mapeando_colunas"; cabecalho: string[]; textoArquivo: string }
+  | { tipo: "escolhendo_mes"; linhas: LinhaExtrato[]; banco: BancoLayout; hashArquivo: string; meses: string[] }
+  | { tipo: "preview"; itens: ItemPreviewExtrato[]; banco: BancoLayout; hashArquivo: string }
+  | { tipo: "erro"; motivo: string };
+
+export interface ItemPreviewFatura {
+  linha: LinhaFatura;
+  hash: string;
+  jaImportada: boolean;
+  duplicataSimilar: { id: string; data: string } | null;
+  ligaAoParcelamento: boolean;
+  categoriaInicial: string | null;
+  incluida: boolean;
+}
+
+export interface ItemConfirmacaoFatura {
+  linha: LinhaFatura;
+  hash: string;
+  jaImportada: boolean;
+  incluida: boolean;
+  categoriaId: string | null;
+}
+
+export type RespostaProcessamentoFatura =
+  | { tipo: "senha_necessaria" }
+  | { tipo: "senha_incorreta" }
+  | { tipo: "ja_importada" }
+  | {
+      tipo: "preview";
+      fatura: FaturaLida;
+      competencia: string;
+      itens: ItemPreviewFatura[];
+      avisos: string[];
+      hashArquivo: string;
+      arquivoNome: string;
+      textoCsv: string | null;
+    }
+  | { tipo: "erro"; motivo: string };
