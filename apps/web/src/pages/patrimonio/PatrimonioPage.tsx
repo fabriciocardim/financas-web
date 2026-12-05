@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SeletorMes } from "@/components/SeletorMes";
 import { formatCentavosBRL } from "@/lib/money";
@@ -19,7 +19,13 @@ const NOME_TIPO_ATIVO: Record<string, string> = {
 export function PatrimonioPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [mes, setMes] = useState(mesAtualIso());
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [mes, setMes] = useState(searchParams.get("mes") ?? mesAtualIso());
+
+  useEffect(() => {
+    if (searchParams.get("mes")) setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [modalAtivo, setModalAtivo] = useState<Ativo | "novo" | null>(null);
   const [modalSaldo, setModalSaldo] = useState<ContaComSaldo | null>(null);
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SeletorMes } from "@/components/SeletorMes";
 import { useContas } from "@/hooks/useCadastros";
@@ -19,8 +20,10 @@ export function LancamentosPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const { data: contas = [] } = useContas();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [mes, setMes] = useState<string | null>(null);
+  const [mes, setMes] = useState<string | null>(searchParams.get("mes"));
+  const [somenteSemCategoria, setSomenteSemCategoria] = useState(searchParams.get("semCategoria") === "1");
   const [contaId, setContaId] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [modalNovo, setModalNovo] = useState(false);
@@ -28,16 +31,24 @@ export function LancamentosPage() {
   const [editando, setEditando] = useState<Lancamento | null>(null);
 
   useEffect(() => {
+    if (searchParams.get("mes")) {
+      setSearchParams({}, { replace: true });
+      return;
+    }
     lancamentosApi.mesInicial().then(setMes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const mesAtivo = mes ?? mesAtualIso();
 
-  const { data: lancamentos = [] } = useQuery({
+  const { data: lancamentosDaApi = [] } = useQuery({
     queryKey: ["lancamentos", mesAtivo, contaId, busca],
     queryFn: () => lancamentosApi.listar({ mes: mesAtivo, contaId: contaId ?? undefined, busca: busca || undefined }),
     enabled: mes !== null,
   });
+  const lancamentos = somenteSemCategoria
+    ? lancamentosDaApi.filter((l) => !l.categoria && !l.cartao && (l.tipo === "RECEITA" || l.tipo === "DESPESA"))
+    : lancamentosDaApi;
 
   const { data: saldoEmContas } = useQuery({
     queryKey: ["dashboard", "saldo-em-contas", mesAtivo],
@@ -92,6 +103,15 @@ export function LancamentosPage() {
           </p>
         </div>
       </div>
+
+      {somenteSemCategoria && (
+        <div className="flex items-center justify-between rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-100">
+          <span>Mostrando só lançamentos sem categoria</span>
+          <button onClick={() => setSomenteSemCategoria(false)} className="font-medium underline">
+            Limpar filtro
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input

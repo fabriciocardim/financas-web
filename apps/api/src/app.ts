@@ -16,6 +16,7 @@ import { patrimonioRouter } from "./routes/patrimonio.js";
 import { importacaoExtratoRouter } from "./routes/importacao-extrato.js";
 import { importacaoFaturaRouter } from "./routes/importacao-fatura.js";
 import { backupRouter } from "./routes/backup.js";
+import { painelInicioRouter } from "./routes/painel-inicio.js";
 
 export function createApp() {
   const app = express();
@@ -42,6 +43,7 @@ export function createApp() {
   app.use("/api/importacao/extrato", importacaoExtratoRouter);
   app.use("/api/importacao/fatura", importacaoFaturaRouter);
   app.use("/api/backup", backupRouter);
+  app.use("/api/painel-inicio", painelInicioRouter);
 
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(err);

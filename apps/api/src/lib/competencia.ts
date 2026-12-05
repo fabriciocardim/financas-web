@@ -25,7 +25,7 @@ export function deCartao(
   return doVencimento(mesDoFechamento, diaFechamento, diaVencimento);
 }
 
-function doVencimento(mesDoFechamento: string, diaFechamento: number, diaVencimento: number): string {
+export function doVencimento(mesDoFechamento: string, diaFechamento: number, diaVencimento: number): string {
   return diaVencimento <= diaFechamento ? avancar(mesDoFechamento, 1) : mesDoFechamento;
 }
 

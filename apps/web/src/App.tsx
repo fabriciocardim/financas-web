@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { AppLayout } from "@/components/AppLayout";
 import { LoginPage } from "@/pages/LoginPage";
-import { HomePage } from "@/pages/placeholders";
+import { HomePage } from "@/pages/home/HomePage";
 import { LancamentosPage } from "@/pages/lancamentos/LancamentosPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import { OrcamentoPage } from "@/pages/orcamento/OrcamentoPage";

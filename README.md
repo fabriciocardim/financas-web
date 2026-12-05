@@ -12,6 +12,13 @@ web, sem precisar trocar arquivos.
 Implementado:
 
 - Login (e-mail/senha) e sessão por cookie.
+- Início: painel do fechamento do **mês anterior** (durante o mês corrente os números são parciais, porque
+  extrato e fatura só são importados quando o mês fecha) — card de resultado (saldo/receita/despesa do mês
+  de referência e comparação em frases com o mês anterior a ele), saldo atual em contas, previsão do
+  orçamento do mês corrente (receita/despesa previstas e saldo projetado no fim do mês e até o dia 20), e
+  um checklist de fechamento (fatura importada por cartão, lançamentos sem categoria, saldo conferido por
+  conta) com o lembrete de backup (7+ dias) quando devido; cada item leva à tela certa já no contexto
+  (cartão/competência, mês).
 - Cadastros: membros (fixos, 2), contas, cartões, grupos (fixos, seed) e categorias (CRUD completo:
   criar/editar/arquivar/excluir).
 - Lançamentos: lançamento rápido (receita/despesa, conta ou cartão, parcelamento), edição, exclusão com

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { SeletorMes } from "@/components/SeletorMes";
@@ -16,6 +16,7 @@ import type { Cartao, Lancamento, ResumoFatura } from "@/types";
 
 export function CartaoFaturaPage() {
   const { id } = useParams<{ id?: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const toast = useToast();
   const { data: cartoes = [] } = useCartoes();
@@ -23,7 +24,12 @@ export function CartaoFaturaPage() {
   const pagerRef = useRef<HTMLDivElement>(null);
   const paginaAtualRef = useRef(0);
   const [paginaAtual, setPaginaAtual] = useState(0);
-  const [competencia, setCompetencia] = useState(mesAtualIso());
+  const [competencia, setCompetencia] = useState(searchParams.get("competencia") ?? mesAtualIso());
+
+  useEffect(() => {
+    if (searchParams.get("competencia")) setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [modalNovoCartao, setModalNovoCartao] = useState<Cartao | null>(null);
   const [modalPagar, setModalPagar] = useState<{ cartao: Cartao; resumo: ResumoFatura } | null>(null);
   const [editando, setEditando] = useState<Lancamento | null>(null);
