@@ -204,7 +204,7 @@ model ContaConferida {
 // (RN-09) e permite "desfazer" (remove os lançamentos com importacaoId = este id).
 //
 // TipoImportacao: EXTRATO | FATURA
-// StatusImportacao: CONCLUIDA | CANCELADA
+// StatusImportacao: CONCLUIDA | CANCELADA | PENDENTE (fatura: importação interrompida no meio)
 // BancoLayout: BB | ITAU | NUBANK | SANTANDER | BRADESCO | INTER | CSV_GENERICO | XP
 model Importacao {
   id            String   @id @default(uuid())
