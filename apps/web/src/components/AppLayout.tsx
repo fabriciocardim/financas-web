@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { to: "/cartoes/fatura", label: "Cartões" },
   { to: "/categorias", label: "Categorias" },
   { to: "/patrimonio", label: "Patrimônio" },
+  { to: "/backup", label: "Backup" },
 ];
 
 export function AppLayout() {

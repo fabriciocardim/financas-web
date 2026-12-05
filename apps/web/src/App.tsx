@@ -15,6 +15,7 @@ import { CategoriasPage } from "@/pages/categorias/CategoriasPage";
 import { PatrimonioPage } from "@/pages/patrimonio/PatrimonioPage";
 import { ImportacaoExtratoPage } from "@/pages/importacao/ImportacaoExtratoPage";
 import { ImportacaoFaturaPage } from "@/pages/importacao/ImportacaoFaturaPage";
+import { BackupPage } from "@/pages/backup/BackupPage";
 
 const queryClient = new QueryClient();
 
@@ -52,6 +53,7 @@ export default function App() {
             <Route path="patrimonio" element={<PatrimonioPage />} />
             <Route path="importacao/extrato" element={<ImportacaoExtratoPage />} />
             <Route path="importacao/fatura" element={<ImportacaoFaturaPage />} />
+            <Route path="backup" element={<BackupPage />} />
           </Route>
         </Routes>
       </ToastProvider>
