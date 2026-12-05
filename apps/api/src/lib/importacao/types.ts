@@ -59,4 +59,19 @@ export type BancoLayout = "BB" | "ITAU" | "NUBANK" | "SANTANDER" | "BRADESCO" | 
 
 export type ExtratoParseResult = { tipo: "sucesso"; linhas: LinhaExtrato[] } | { tipo: "falha"; motivo: string };
 
+export type FormatoDataCsv = "DMY" | "YMD";
+
+/** Mapeamento de colunas de um CSV de layout desconhecido (US4 da specs/007), salvo por assinatura
+ * de cabeçalho para não pedir de novo no próximo arquivo do mesmo layout. indiceValor OU as duas
+ * colunas de débito/crédito, nunca as duas formas. */
+export interface MapeamentoColunasCsv {
+  assinaturaCabecalho: string;
+  indiceData: number;
+  indiceDescricao: number;
+  indiceValor: number | null;
+  indiceDebito: number | null;
+  indiceCredito: number | null;
+  formatoData: FormatoDataCsv;
+}
+
 export type FaturaParseResult = { tipo: "sucesso"; fatura: FaturaLida } | { tipo: "falha"; motivo: string };
